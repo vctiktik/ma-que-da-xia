@@ -119,6 +119,56 @@
       .cat-frame img{ display:block; width:100%; height:100%; object-fit:cover; object-position:50% 8%; }
       .cat-mood{ position:absolute; inset:0; pointer-events:none; }
       .cat-mood-badge{ position:absolute; top:4px; right:4px; display:flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:rgb(253 248 234 / .94); border:1.5px solid var(--gold); color:#9c1414; font-size:12px; font-weight:900; line-height:1; box-shadow:0 2px 6px rgb(0 0 0 / .3); }
+
+      /* ===== 自由模式枱面（跟規格圖）：金邊 HUD、獎章貓座、大金羅盤、直向暗牌、木欄手牌 ===== */
+      .hud-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; margin-top:.45rem; padding:.38rem .45rem; border-radius:14px; background:linear-gradient(180deg, rgb(6 42 24 / .94), rgb(4 28 16 / .96)); border:1.5px solid rgb(212 175 55 / .65); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(0 0 0 / .35); }
+      .hud-plaque{ display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; padding:.26rem .5rem .2rem; border-radius:9px; color:#4a3205; background:linear-gradient(180deg,#f4dc8a,#c9a227); border:1px solid #8a6d1c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 2px rgb(138 109 28 / .3), 0 3px 8px rgb(0 0 0 / .4); white-space:nowrap; flex-shrink:0; }
+      .hud-plaque .hp-name{ font-size:15px; font-weight:900; letter-spacing:.08em; }
+      .hud-plaque .hp-paw{ font-size:9px; margin-top:2px; }
+      .hud-ribbon{ padding:.3rem .55rem; font-size:11.5px; font-weight:900; letter-spacing:.04em; color:#fff3d6; background:linear-gradient(180deg,#c62828,#8e1414); border:1px solid #e8c766; border-radius:6px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 3px 8px rgb(0 0 0 / .35); white-space:nowrap; flex-shrink:0; }
+      .hud-cap{ display:inline-flex; align-items:center; gap:.25rem; white-space:nowrap; flex-shrink:0; border-radius:999px; padding:.28rem .55rem; font-size:11.5px; font-weight:800; color:var(--text); background:rgb(3 22 13 / .66); border:1px solid rgb(212 175 55 / .4); }
+      .hud-flame{ border-color:rgb(248 113 22 / .55); background:linear-gradient(180deg, rgb(124 45 18 / .78), rgb(69 10 10 / .78)); }
+      .hud-lv{ color:#3d2c05; font-weight:900; background:linear-gradient(180deg,#f0d47c,#c9a227); border-color:#8a6d1c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 3px 8px rgb(0 0 0 / .35); }
+      .coin-dot{ display:inline-block; width:13px; height:13px; border-radius:50%; background:radial-gradient(circle at 35% 32%, #ffe98a, #c9a227 70%, #8a6d1c); border:1px solid #8a6d1c; flex-shrink:0; }
+      .hud-quit{ padding:.3rem .6rem; font-size:11.5px; flex-shrink:0; }
+      .felt{ position:relative; margin-top:.45rem; display:flex; min-height:0; flex:1; flex-direction:column; padding:.5rem .45rem .45rem; border-radius:18px; border:1px solid rgb(212 175 55 / .4); background:radial-gradient(ellipse 85% 60% at 50% 42%, rgb(31 106 64 / .45), rgb(6 38 22 / .55) 80%); box-shadow: inset 0 0 42px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .05); overflow:hidden; }
+      .corner-orn{ position:absolute; width:24px; height:24px; pointer-events:none; z-index:0; }
+      .corner-orn::before,.corner-orn::after{ content:""; position:absolute; border:0 solid rgb(212 175 55 / .75); }
+      .corner-orn::before{ inset:0; }
+      .corner-orn::after{ inset:5px; }
+      .corner-tl{ top:5px; left:5px; } .corner-tl::before{ border-top-width:2px; border-left-width:2px; } .corner-tl::after{ border-top-width:1.5px; border-left-width:1.5px; }
+      .corner-tr{ top:5px; right:5px; } .corner-tr::before{ border-top-width:2px; border-right-width:2px; } .corner-tr::after{ border-top-width:1.5px; border-right-width:1.5px; }
+      .corner-bl{ bottom:5px; left:5px; } .corner-bl::before{ border-bottom-width:2px; border-left-width:2px; } .corner-bl::after{ border-bottom-width:1.5px; border-left-width:1.5px; }
+      .corner-br{ bottom:5px; right:5px; } .corner-br::before{ border-bottom-width:2px; border-right-width:2px; } .corner-br::after{ border-bottom-width:1.5px; border-right-width:1.5px; }
+      .corner-char{ position:absolute; bottom:0; z-index:2; font-size:54px; font-weight:900; line-height:1; color:rgb(212 175 55 / .15); pointer-events:none; user-select:none; }
+      .cat-medal{ position:relative; flex-shrink:0; border-radius:50%; padding:3px; background:repeating-conic-gradient(from 6deg, #eed374 0deg 9deg, #b98c2e 9deg 18deg); box-shadow: 0 0 0 1.5px #7a5c14, inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); }
+      .cat-medal .medal-img{ display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 8%; border:2px solid #fdf6da; background:#f4f0e6; }
+      .cat-medal .cat-mood{ border-radius:50%; overflow:hidden; }
+      .cat-medal .cat-mood-badge{ top:0; right:0; min-width:16px; height:16px; font-size:10px; }
+      .medal-on{ animation:medal-pulse 1.7s ease-in-out infinite; }
+      @keyframes medal-pulse{ 0%,100%{ box-shadow: 0 0 0 2px #ffe98a, 0 0 13px 3px rgb(240 212 124 / .55), inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); } 50%{ box-shadow: 0 0 0 2px #ffe98a, 0 0 22px 7px rgb(240 212 124 / .85), inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); } }
+      .seat-name{ margin:0; font-size:12.5px; font-weight:900; line-height:1.25; }
+      .seat-wind{ color:var(--gold); font-weight:900; }
+      .backs-col{ display:flex; min-height:0; flex:1; flex-direction:column; gap:2px; width:80%; }
+      .tile-back-v{ flex:1 1 0; min-height:9px; width:100%; border:1px solid #d8cdb0; border-radius:4px; background-color:#175c46; background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), linear-gradient(180deg,#1d7053,#0f4633); box-shadow: inset 0 0 0 1.5px rgb(247 241 222 / .8), 0 1px 2px rgb(0 0 0 / .4); }
+      .compass-wrap{ position:relative; flex-shrink:0; }
+      .compass-halo{ position:absolute; inset:0; border-radius:50%; border:1px solid rgb(212 175 55 / .16); }
+      .compass-ring{ position:absolute; inset:8.5%; }
+      .compass-dir{ position:absolute; z-index:2; font-size:15px; font-weight:900; color:rgb(212 175 55 / .5); line-height:1; transform:translate(-50%,-50%); }
+      .compass-core{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:max-content; max-width:94%; }
+      .compass-wind{ font-size:29px; font-weight:900; line-height:1; color:var(--gold); text-shadow:0 2px 6px rgb(0 0 0 / .5); }
+      .compass-left{ margin-top:2px; font-size:10px; font-weight:700; color:var(--dim); line-height:1; white-space:nowrap; }
+      .compass-turn{ margin-top:5px; padding:.14rem .5rem; border-radius:999px; font-size:10.5px; font-weight:900; white-space:nowrap; color:#3d2c05; background:linear-gradient(180deg,#f0d47c,#c9a227); border:1px solid #8a6d1c; box-shadow:0 2px 6px rgb(0 0 0 / .4); }
+      .compass-turn.off{ color:var(--dim); background:rgb(3 22 13 / .66); border-color:rgb(212 175 55 / .4); box-shadow:none; }
+      .seat-ribbon{ display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .85rem .3rem .6rem; font-size:13px; font-weight:900; color:#eafaf0; background:linear-gradient(180deg,#2e7d4f,#175c46); border:1px solid rgb(212 175 55 / .7); border-radius:6px; clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); }
+      .shanten-cap{ display:inline-flex; align-items:center; border-radius:999px; padding:.28rem .6rem; font-size:12px; font-weight:900; color:var(--text); background:rgb(3 22 13 / .66); border:1px solid rgb(212 175 55 / .45); white-space:nowrap; }
+      .wood-rail{ margin-top:.4rem; padding:.5rem .45rem .55rem; border-radius:12px; border:1px solid #170d06; background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 2px, transparent 2px 92px), linear-gradient(180deg,#5d3d20,#3c2412 55%,#2e1c10); box-shadow: inset 0 2px 0 rgb(240 212 124 / .28), inset 0 -6px 12px rgb(0 0 0 / .5), 0 6px 14px rgb(0 0 0 / .4); }
+      .tile-drawn{ transform:rotate(-9deg) translateY(-5px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 2px var(--gold), 0 0 16px rgb(212 175 55 / .9), 0 5px 0 #6f9455, 0 8px 10px rgb(0 0 0 / .5); }
+      .action-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.55rem 0 .7rem; }
+      .btn-hint-green{ color:#eafaf0; background:linear-gradient(180deg,#2e9e5b,#166534); border:1px solid #7dd3a8; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 -2px 4px rgb(0 0 0 / .3), 0 5px 14px rgb(0 0 0 / .4); }
+      .btn-status{ color:#f5e7c3; background:linear-gradient(180deg,#4a2f16,#2e1c10); border:1px solid rgb(212 175 55 / .55); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 5px 14px rgb(0 0 0 / .4); }
+      .btn-status.ready{ color:#3d2c05; background:linear-gradient(180deg,#f0d47c,#c9a227); border-color:#8a6d1c; }
+      @media (prefers-reduced-motion: reduce){ .medal-on{ animation:none; } }
     </style>
   </head>
   <body>
@@ -2448,42 +2498,82 @@ function discardPoolHTML(tiles, cols, rows, tileW, highlightLast){
   return '<div style="display:grid;justify-content:center;gap:3px;grid-template-columns:repeat('+cols+','+tileW+'px);width:'+gridW+'px" aria-label="打出咗 '+tiles.map(tileName).join("、")+'">'
     + shown.map(function(t, i){ return '<div class="tile '+(highlightLast && i === shown.length - 1 ? "tile-last" : "")+'" style="width:'+tileW+'px">' + tileFaceSVG(t) + '</div>'; }).join("") + '</div>';
 }
-function opponentHTML(seat, horizontal){
+/* ---- 規格圖枱面元件：HUD 橫條、金獎章貓座、大金羅盤 ---- */
+function catMedalHTML(cat, mood, size, on){
+  var src = CAT_IMAGES[cat.id] || CAT_IMAGES.plum;
+  return '<div class="cat-medal'+(on ? " medal-on" : "")+'" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="'+esc(cat.name)+'">'
+    + '<img class="medal-img" src="'+src+'" alt="" loading="lazy">' + catMoodOverlay(mood) + '</div>';
+}
+function hudBarHTML(s, rule){
+  var li = levelFor(progress.xp);
+  return '<div class="hud-bar">'
+    + '<span class="hud-plaque font-display"><span class="hp-name">麻雀大俠</span><span class="hp-paw" aria-hidden="true">🐾</span></span>'
+    + '<span class="hud-ribbon">'+rule.minFan+'番起糊</span>'
+    + '<span class="hud-cap">東圈・第'+s.round+'局</span>'
+    + '<span class="hud-cap hud-flame">🔥 戰力 <span style="font-weight:900;color:#fdba74">'+s.sessionScore.toLocaleString()+'</span></span>'
+    + '<span class="hud-cap hud-lv">Lv.'+li.lv+' '+li.name+'</span>'
+    + '<span class="hud-cap"><span class="coin-dot" aria-hidden="true"></span><span style="font-weight:900;color:var(--gold)">'+progress.points.toLocaleString()+'</span> 分</span>'
+    + '<span style="margin-left:auto;display:inline-flex;gap:.3rem;align-items:center">' + soundBtnHTML()
+    + '<button type="button" id="tbl-quit" class="btn '+(tblConfirmQuit ? "btn-primary" : "btn-ghost")+' hud-quit">'+(tblConfirmQuit ? "真係走？" : "離枱")+'</button></span>'
+    + '</div>';
+}
+function compassSVG(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" style="display:block;width:100%;height:100%">'
+    + '<defs><radialGradient id="cmpCore" cx="50%" cy="38%" r="68%"><stop offset="0%" stop-color="#22784a"/><stop offset="100%" stop-color="#0a3520"/></radialGradient>'
+    + '<linearGradient id="cmpGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0d47c"/><stop offset="100%" stop-color="#a8842a"/></linearGradient></defs>'
+    + '<circle cx="50" cy="50" r="48.6" fill="none" stroke="url(#cmpGold)" stroke-width="2.4"/>'
+    + '<circle cx="50" cy="50" r="45.4" fill="none" stroke="#7a5c14" stroke-width="0.7"/>'
+    + '<polygon points="97,50 80.5,62.6 79.7,79.7 62.6,80.5 50,97 37.4,80.5 20.3,79.7 19.5,62.6 3,50 19.5,37.4 20.3,20.3 37.4,19.5 50,3 62.6,19.5 79.7,20.3 80.5,37.4" fill="url(#cmpGold)" stroke="#7a5c14" stroke-width="0.8" stroke-linejoin="round"/>'
+    + '<circle cx="50" cy="50" r="26.5" fill="url(#cmpCore)" stroke="#e9cd6d" stroke-width="1.6"/>'
+    + '<g fill="#2c8a6e" stroke="#e9cd6d" stroke-width="0.5"><polygon points="50,1.6 52.4,4 50,6.4 47.6,4"/><polygon points="95.6,47.6 98,50 95.6,52.4 93.2,50"/><polygon points="50,93.6 52.4,96 50,98.4 47.6,96"/><polygon points="4.4,47.6 6.8,50 4.4,52.4 2,50"/></g>'
+    + '</svg>';
+}
+function compassHTML(s){
+  var turnTxt, off = false;
+  if (s.phase === "over"){ turnTxt = "本局結束"; off = true; }
+  else if (s.turn === 0){ turnTxt = "輪到你"; }
+  else { turnTxt = "輪到" + (SEAT_CATS[s.turn] ? SEAT_CATS[s.turn].name.split(" ")[0] : ""); off = true; }
+  return '<div class="compass-wrap" style="width:min(150px,36vw);height:min(150px,36vw)">'
+    + '<div class="compass-halo" aria-hidden="true"></div>'
+    + '<span class="compass-dir font-display" style="left:50%;top:4%" aria-hidden="true">東</span>'
+    + '<span class="compass-dir font-display" style="left:96%;top:50%" aria-hidden="true">南</span>'
+    + '<span class="compass-dir font-display" style="left:50%;top:96%" aria-hidden="true">西</span>'
+    + '<span class="compass-dir font-display" style="left:4%;top:50%" aria-hidden="true">北</span>'
+    + '<div class="compass-ring">' + compassSVG()
+    + '<div class="compass-core"><span class="compass-wind font-display">東</span>'
+    + '<span class="compass-left">剩 '+s.wall.length+' 隻</span>'
+    + '<span class="compass-turn'+(off ? " off" : "")+'">'+esc(turnTxt)+'</span></div>'
+    + '</div></div>';
+}
+/* 座位：上家＝獎章＋名牌＋橫排暗牌；左右家＝獎章＋名牌＋貼枱邊直向單列暗牌（規格圖最新排法） */
+function opponentHTML(seat, pos){
   var s = tbl;
   var cat = SEAT_CATS[seat];
   var player = s.players[seat];
   var mood = s.moodSeat === seat ? s.catMood : (s.turn === seat && s.phase === "ai" ? "start" : "idle");
   var isTurn = s.turn === seat && s.phase !== "over";
   var wind = WIND_NAMES[tblSeatWind(s, seat)];
-  var label = '<span style="font-weight:900">'+esc(cat.name)+'</span><span class="font-display" style="font-weight:900;color:var(--gold)"> '+wind+'</span>' + (s.dealer === seat ? '<span style="color:var(--dim)"> 莊</span>' : '');
-  var backs = "";
-  for (var i = 0; i < player.hand.length; i++) backs += tileBackDiv(horizontal ? 14 : 12);
-  /* 左右兩家暗牌固定疊做兩行（13 隻＝上 7 下 6，14 隻＝7＋7，跟住牌數調整），
-     每行 flex 均分闊度，桌面同手機都保持兩行唔走位 */
-  var sideBacks = "";
-  if (!horizontal && player.hand.length > 0){
-    var row1n = Math.ceil(player.hand.length / 2);
-    var mkRow = function(n){
-      var r = '<div style="display:flex;gap:2px;width:100%">';
-      for (var j = 0; j < n; j++) r += '<div class="tile-back" style="flex:1 1 0;min-width:0"></div>';
-      return r + '</div>';
-    };
-    sideBacks = mkRow(row1n) + (player.hand.length - row1n > 0 ? mkRow(player.hand.length - row1n) : '');
+  var dealerTag = s.dealer === seat ? '<span style="color:var(--dim);font-weight:700"> 莊</span>' : '';
+  var thinking = isTurn ? '<span style="font-size:11px;font-weight:800;color:var(--gold)"> 諗緊…</span>' : '';
+  var i, backs = "";
+  if (pos === "top"){
+    for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back" style="flex:1 1 0;min-width:0"></div>';
+    return '<div style="position:relative;z-index:1">'
+      + '<div style="display:flex;align-items:center;gap:.55rem">'
+      + catMedalHTML(cat, mood, 56, isTurn)
+      + '<div style="min-width:0;flex:1"><p class="seat-name">'+esc(cat.name)+' <span class="seat-wind font-display">'+wind+'</span>'+dealerTag+thinking+'</p>'
+      + '<div style="margin-top:.3rem;display:flex;gap:2px" role="img" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻暗牌">'+backs+'</div></div>'
+      + '</div>'
+      + (player.melds.length ? '<div style="margin-top:.3rem;display:flex;justify-content:flex-end" aria-label="'+esc(cat.name)+'嘅明牌">' + meldRowHTML(player.melds, 16) + '</div>' : '')
+      + '</div>';
   }
-  if (horizontal){
-    return '<div class="panel '+(isTurn ? "turn-glow" : "")+'" style="margin-top:.4rem;display:flex;align-items:center;gap:.6rem;padding:.4rem .6rem">'
-      + '<div style="aspect-ratio:220/185;width:3.5rem;flex-shrink:0">' + catFaceSVG(cat, mood) + '</div>'
-      + '<div style="min-width:0;flex:1"><p style="margin:0;font-size:14px;line-height:1.3">'+label+(isTurn ? '<span style="font-size:12px;font-weight:700;color:var(--gold)"> 諗緊…</span>' : '')+'</p>'
-      + '<div style="margin-top:.25rem;display:flex;gap:2px" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻牌">'+backs+'</div></div>'
-      + meldRowHTML(player.melds, 18) + '</div>';
-  }
-  return '<div class="panel '+(isTurn ? "turn-glow" : "")+'" style="position:relative;display:flex;width:17.5%;flex-shrink:0;flex-direction:column;align-items:center;gap:.25rem;overflow:hidden;padding:.5rem .25rem">'
-    + '<div style="aspect-ratio:220/185;width:100%;max-width:56px">' + catFaceSVG(cat, mood) + '</div>'
-    + '<p style="margin:0;text-align:center;font-size:12px;line-height:1.3">'+label+'</p>'
-    + (isTurn ? '<p style="margin:0;font-size:11px;font-weight:700;line-height:1;color:var(--gold)">諗緊…</p>' : '')
-    + '<div style="display:flex;flex-direction:column;gap:2px;width:100%" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻牌">'+sideBacks+'</div>'
-    + '<div style="margin-top:.1rem;display:flex;justify-content:center">'+meldRowHTML(player.melds, 12)+'</div>'
-    + '<span aria-hidden="true" class="font-display" style="pointer-events:none;margin-top:auto;user-select:none;font-size:48px;font-weight:900;line-height:1;color:rgb(212 175 55 / .13)">'+wind+'</span>'
+  for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back-v"></div>';
+  return '<div style="position:relative;z-index:1;display:flex;width:15%;max-width:4.2rem;flex-shrink:0;flex-direction:column;align-items:center;gap:.3rem">'
+    + catMedalHTML(cat, mood, 50, isTurn)
+    + '<p class="seat-name" style="text-align:center;font-size:11px;letter-spacing:0">'+esc(cat.name)+'<br><span class="seat-wind font-display" style="font-size:13px">'+wind+'</span>'+dealerTag+'</p>'
+    + (isTurn ? '<p style="margin:0;font-size:10.5px;font-weight:800;line-height:1;color:var(--gold)">諗緊…</p>' : '')
+    + '<div class="backs-col" role="img" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻暗牌">'+backs+'</div>'
+    + (player.melds.length ? '<div style="display:flex;justify-content:center" aria-label="'+esc(cat.name)+'嘅明牌">' + meldRowHTML(player.melds, 11) + '</div>' : '')
     + '</div>';
 }
 function tblResultHTML(){
@@ -2526,43 +2616,33 @@ function renderTable(){
   }
   var windLabel = function(seat){ return WIND_NAMES[tblSeatWind(s, seat)]; };
   var html = '<div class="screen screen-fixed"><div class="wrap wrap-wide pt-safe" style="display:flex;min-height:0;flex:1;flex-direction:column;padding-left:.5rem;padding-right:.5rem">'
-    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
-    + '<span class="hud-chip hud-chip-tight"><span class="font-display" style="font-size:12px;color:var(--gold)">'+rule.name+'</span><span style="color:var(--dim)">'+rule.minFan+'番起糊</span></span>'
-    + '<span class="hud-chip hud-chip-tight">東圈·第'+s.round+'局</span>'
-    + '<span class="hud-chip hud-chip-tight">戰鬥力 <span style="font-weight:900;color:var(--gold)">'+s.sessionScore.toLocaleString()+'</span></span>'
-    + levelChipHTML()
-    + '<span style="margin-left:auto">' + soundBtnHTML() + '</span>'
-    + '<button type="button" id="tbl-quit" class="btn '+(tblConfirmQuit ? "btn-primary" : "btn-ghost")+'" style="flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(tblConfirmQuit ? "真係走？" : "離枱")+'</button>'
+    + hudBarHTML(s, rule)
+    + '<div class="felt">'
+    + '<span class="corner-orn corner-tl" aria-hidden="true"></span><span class="corner-orn corner-tr" aria-hidden="true"></span><span class="corner-orn corner-bl" aria-hidden="true"></span><span class="corner-orn corner-br" aria-hidden="true"></span>'
+    + '<span class="corner-char font-display" style="left:8px" aria-hidden="true">'+windLabel(3)+'</span>'
+    + '<span class="corner-char font-display" style="right:8px" aria-hidden="true">'+windLabel(1)+'</span>'
+    + opponentHTML(2, "top")
+    + '<div style="position:relative;z-index:1;display:flex;min-height:0;flex:1;gap:.4rem;margin-top:.35rem">'
+    + opponentHTML(3, "left")
+    + '<div style="display:flex;min-width:0;flex:1;flex-direction:column;align-items:center">'
+    + '<p role="status" style="margin:0;text-align:center;font-size:16px;font-weight:900;line-height:1.4">'+esc(s.message)+'</p>'
+    + '<div style="display:flex;min-height:0;width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.2rem 0">'
+    + discardPoolHTML(s.players[2].discards, 6, 3, 20, s.lastDiscard && s.lastDiscard.seat === 2)
+    + '<div style="display:flex;width:100%;align-items:center;justify-content:center;gap:.3rem">'
+    + discardPoolHTML(s.players[3].discards, 3, 6, 11, s.lastDiscard && s.lastDiscard.seat === 3)
+    + compassHTML(s)
+    + discardPoolHTML(s.players[1].discards, 3, 6, 11, s.lastDiscard && s.lastDiscard.seat === 1)
     + '</div>'
-    + opponentHTML(2, true)
-    + '<div style="display:flex;min-height:0;flex:1;gap:.4rem;margin-top:.4rem">'
-    + opponentHTML(3, false)
-    + '<div class="panel" style="position:relative;display:flex;min-width:0;flex:1;flex-direction:column;align-items:center;overflow:hidden;padding:.5rem .4rem">'
-    + '<div aria-hidden="true" style="pointer-events:none;position:absolute;left:50%;top:50%;height:15rem;width:15rem;transform:translate(-50%,-50%);border-radius:999px;border:1px solid rgb(212 175 55 / .14)"></div>'
-    + '<div aria-hidden="true" style="pointer-events:none;position:absolute;left:50%;top:50%;height:11rem;width:11rem;transform:translate(-50%,-50%);border-radius:999px;border:1px solid rgb(212 175 55 / .1)"></div>'
-    + '<p role="status" style="position:relative;margin:0;text-align:center;font-size:16px;font-weight:900;line-height:1.4">'+esc(s.message)+'</p>'
-    + '<div style="position:relative;display:flex;min-height:0;width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.25rem 0">'
-    + discardPoolHTML(s.players[2].discards, 6, 3, 21, s.lastDiscard && s.lastDiscard.seat === 2)
-    + '<div style="display:flex;width:100%;align-items:center;justify-content:center;gap:.25rem">'
-    + discardPoolHTML(s.players[3].discards, 3, 6, 13, s.lastDiscard && s.lastDiscard.seat === 3)
-    + '<div style="display:flex;flex-shrink:0;flex-direction:column;align-items:center;gap:.25rem">'
-    + '<div class="compass" style="display:flex;height:3.5rem;width:3.5rem;flex-direction:column;align-items:center;justify-content:center;border-radius:999px"><span class="font-display" style="font-size:20px;font-weight:900;line-height:1;color:var(--gold)">東</span><span style="margin-top:2px;font-size:10px;font-weight:700;line-height:1;color:var(--dim)">剩 '+s.wall.length+' 隻</span></div>'
-    + (s.lastDiscard && s.phase !== "over"
-      ? '<div class="tile tile-last discard-pop" style="width:2.25rem">' + tileFaceSVG(s.lastDiscard.tile) + '</div>'
-      : '<p style="margin:0;text-align:center;font-size:11px;font-weight:700;line-height:1.3;color:var(--dim)">'+(s.phase === "over" ? "本局結束" : "輪到" + seatName(s.turn))+'</p>')
+    + discardPoolHTML(me.discards, 6, 3, 20, s.lastDiscard && s.lastDiscard.seat === 0)
     + '</div>'
-    + discardPoolHTML(s.players[1].discards, 3, 6, 13, s.lastDiscard && s.lastDiscard.seat === 1)
-    + '</div>'
-    + discardPoolHTML(me.discards, 6, 3, 21, s.lastDiscard && s.lastDiscard.seat === 0)
-    + '</div>'
-    + '<p style="position:relative;margin:0;text-align:center;font-size:12px;font-weight:600;color:var(--dim)">'
-    + (s.phase === "discard" && s.turn === 0 ? "撳一隻牌揀定，再撳多次打出" : s.phase === "claim" ? seatName(s.lastDiscard.seat) + "打" + tileName(s.lastDiscard.tile) + "，你要唔要？" : s.phase === "ai" ? "輪到" + seatName(s.turn) + "諗緊…" : "")
+    + '<p style="margin:0;text-align:center;font-size:12px;font-weight:600;color:var(--dim)">'
+    + (s.phase === "discard" && s.turn === 0 ? "撳一隻牌揀定，再撳多次打出" : s.phase === "claim" && s.lastDiscard ? seatName(s.lastDiscard.seat) + "打" + tileName(s.lastDiscard.tile) + "，你要唔要？" : s.phase === "ai" ? "輪到" + seatName(s.turn) + "諗緊…" : "")
     + '</p></div>'
-    + opponentHTML(1, false)
-    + '</div>'
-    + '<div style="margin-top:.4rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem">'
-    + '<span class="hud-chip '+(s.turn === 0 && s.phase !== "over" ? "turn-glow" : "")+'"><span class="font-display" style="font-size:13px;font-weight:900;color:var(--gold)">你 · '+windLabel(0)+'</span>' + (s.dealer === 0 ? '<span style="color:var(--dim)">莊家</span>' : '') + '</span>'
-    + '<p style="margin:0;text-align:right;font-size:12px;font-weight:700;color:var(--dim)">'+(myShanten < 0 ? "砌好晒！" : myShanten === 0 && me.hand.length % 3 === 1 ? "聽牌！" : myShanten + " 向聽")+'</p>'
+    + opponentHTML(1, "right")
+    + '</div></div>'
+    + '<div style="position:relative;z-index:1;margin-top:.5rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem">'
+    + '<span class="seat-ribbon"><span class="font-display">你 · '+windLabel(0)+'</span>' + (s.dealer === 0 ? '<span style="font-size:11px;opacity:.85">莊家</span>' : '') + '</span>'
+    + '<span class="shanten-cap">'+(myShanten < 0 ? "砌好晒！" : myShanten === 0 && me.hand.length % 3 === 1 ? "聽牌！" : myShanten + " 向聽")+'</span>'
     + '</div>'
     + (me.melds.length ? '<div style="margin-top:.25rem;display:flex;justify-content:flex-end" aria-label="你嘅明牌">' + meldRowHTML(me.melds, 18) + '</div>' : '')
     + (myWaits.length
@@ -2572,19 +2652,19 @@ function renderTable(){
             var enough = (fan ? fan.fan : 0) >= rule.minFan;
             return '<span style="display:flex;align-items:center;gap:.25rem;border-radius:999px;border:1px solid '+(enough ? "rgb(110 231 183 / .5)" : "rgb(252 165 165 / .4)")+';background:'+(enough ? "rgb(2 44 34 / .7)" : "rgb(69 10 10 / .7)")+';color:'+(enough ? "#d1fae5" : "#fee2e2")+';padding:.15rem .4rem"><span class="tile" style="width:1rem">' + tileFaceSVG(t) + '</span>' + tileName(t) + " " + (fan ? fan.fan : 0) + "番" + (enough ? "" : "（未夠）") + '</span>';
           }).join("") + '</div>' : '')
-    + '<div class="hand-row" style="margin-top:.4rem" role="group" aria-label="你嘅手牌">'
+    + '<div class="wood-rail"><div class="hand-row" role="group" aria-label="你嘅手牌">'
     + me.hand.map(function(tile, i){
         var isDrawn = s.turn === 0 && s.phase === "discard" && tile === s.drawnTile && i === me.hand.lastIndexOf(tile);
         var isSelected = tblSelected === i;
         var isHint = tblHint === tile && s.phase === "discard";
-        return '<button type="button" data-hand="'+i+'" '+(s.phase !== "discard" || s.turn !== 0 ? "disabled" : "")+' aria-label="'+tileName(tile)+(isSelected ? "，再撳打出" : "")+'" aria-pressed="'+isSelected+'" class="tile '+(isSelected ? "tile-sel" : "")+' '+(isHint && !isSelected ? "tile-hint" : "")+'" style="max-width:2.25rem;transition:transform .15s;z-index:'+(isSelected ? 20 : i)+';'+(isDrawn ? "margin-left:.25rem;" : "")+(isSelected ? "transform:translateY(-12px);" : isHint ? "transform:translateY(-6px);" : "")+'">' + tileFaceSVG(tile) + '</button>';
+        return '<button type="button" data-hand="'+i+'" '+(s.phase !== "discard" || s.turn !== 0 ? "disabled" : "")+' aria-label="'+tileName(tile)+(isSelected ? "，再撳打出" : "")+'" aria-pressed="'+isSelected+'" class="tile '+(isSelected ? "tile-sel" : "")+' '+(isHint && !isSelected ? "tile-hint" : "")+' '+(isDrawn && !isSelected ? "tile-drawn" : "")+'" style="max-width:2.25rem;transition:transform .15s;z-index:'+(isSelected ? 20 : isDrawn ? 15 : i)+';'+(isDrawn ? "margin-left:.3rem;" : "")+(isSelected ? "transform:translateY(-12px);" : isHint ? "transform:translateY(-6px);" : "")+'">' + tileFaceSVG(tile) + '</button>';
       }).join("")
-    + '</div>'
-    + '<div style="padding:.6rem 0 .75rem">'
+    + '</div></div>'
+    + '<div style="padding-bottom:.75rem">'
     + (s.phase === "over" && s.result
-      ? tblResultHTML()
+      ? '<div style="margin-top:.6rem">' + tblResultHTML() + '</div>'
       : s.phase === "claim" && myClaimOptions
-        ? '<div style="display:flex;flex-wrap:wrap;gap:.5rem">'
+        ? '<div style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.5rem">'
           + (myClaimOptions.canWin && myClaimOptions.canWin.fan >= rule.minFan ? '<button type="button" id="cl-win" class="btn btn-primary" style="flex:1;padding:.75rem;font-size:20px">食糊！'+myClaimOptions.canWin.fan+'番</button>' : '')
           + (myClaimOptions.canKong ? '<button type="button" id="cl-kong" class="btn btn-gold" style="flex:1;padding:.75rem;font-size:20px">槓</button>' : '')
           + (myClaimOptions.canPong && !myClaimOptions.canKong ? '<button type="button" id="cl-pong" class="btn btn-gold" style="flex:1;padding:.75rem;font-size:20px">碰</button>' : '')
@@ -2593,14 +2673,14 @@ function renderTable(){
             }).join("")
           + '<button type="button" id="cl-pass" class="btn btn-ghost" style="flex:1;padding:.75rem;font-size:20px">過</button></div>'
         : s.phase === "discard" && s.turn === 0
-          ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem">'
-            + (myFan && myFan.fan >= rule.minFan ? '<button type="button" id="tbl-selfwin" class="btn btn-primary" style="flex:1;padding:.75rem;font-size:20px">自摸！'+myFan.fan+'番</button>' : '')
-            + (myFan && myFan.fan < rule.minFan ? '<p style="margin:0;width:100%;text-align:center;font-size:14px;font-weight:700;color:#fcd34d">砌好晒但得 '+myFan.fan+' 番，未夠 '+rule.minFan+' 番，唔食得住，要打一隻出去…</p>' : '')
-            + myKongs.concealed.map(function(t){ return '<button type="button" data-kong="c'+t+'" class="btn btn-gold" style="padding:.75rem 1rem;font-size:18px">暗槓'+tileName(t)+'</button>'; }).join("")
-            + myKongs.added.map(function(t){ return '<button type="button" data-kong="a'+t+'" class="btn btn-gold" style="padding:.75rem 1rem;font-size:18px">加槓'+tileName(t)+'</button>'; }).join("")
-            + '<button type="button" id="tbl-hint" class="btn btn-ghost" style="padding:.75rem 1rem;font-size:18px">提示打邊隻</button>'
-            + '<p style="margin:0;flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--dim)">'+(tblSelected !== null ? "打"+tileName(me.hand[tblSelected])+"？再撳多次確認" : "揀一隻牌打出")+'</p></div>'
-          : '<p style="margin:0;padding:.75rem 0;text-align:center;font-size:16px;font-weight:700;color:var(--dim)">等'+seatName(s.turn)+'打牌…</p>')
+          ? (myFan && myFan.fan < rule.minFan ? '<p style="margin:.55rem 0 0;text-align:center;font-size:14px;font-weight:700;color:#fcd34d">砌好晒但得 '+myFan.fan+' 番，未夠 '+rule.minFan+' 番，唔食得住，要打一隻出去…</p>' : '')
+            + '<div class="action-bar">'
+            + '<button type="button" id="tbl-hint" class="btn btn-hint-green" style="padding:.7rem 1rem;font-size:16px">💡 提示打邊隻</button>'
+            + (myFan && myFan.fan >= rule.minFan ? '<button type="button" id="tbl-selfwin" class="btn btn-primary" style="padding:.7rem 1rem;font-size:18px">自摸！'+myFan.fan+'番</button>' : '')
+            + myKongs.concealed.map(function(t){ return '<button type="button" data-kong="c'+t+'" class="btn btn-gold" style="padding:.7rem 1rem;font-size:16px">暗槓'+tileName(t)+'</button>'; }).join("")
+            + myKongs.added.map(function(t){ return '<button type="button" data-kong="a'+t+'" class="btn btn-gold" style="padding:.7rem 1rem;font-size:16px">加槓'+tileName(t)+'</button>'; }).join("")
+            + '<button type="button" id="tbl-discard-btn" class="btn btn-status'+(tblSelected !== null ? " ready" : "")+'" '+(tblSelected === null ? "disabled" : "")+' style="flex:1;padding:.7rem;font-size:16px">'+(tblSelected !== null ? "打出 "+tileName(me.hand[tblSelected]) : "揀一隻牌打出")+'</button></div>'
+          : '<div class="action-bar"><button type="button" class="btn btn-hint-green" disabled style="padding:.7rem 1rem;font-size:16px">💡 提示打邊隻</button><span class="btn btn-status" style="flex:1;padding:.7rem;font-size:16px;cursor:default">等'+seatName(s.turn)+'打牌…</span></div>')
     + '</div>'
     + '</div><div class="pb-safe"></div></div>';
   app.innerHTML = html;
@@ -2663,6 +2743,15 @@ function renderTable(){
     tblHint = advice.tile; tblSelected = me.hand.indexOf(advice.tile);
     SoundFX.select();
     renderTable();
+  });
+  bind("tbl-discard-btn", function(){
+    if (tblSelected === null) return;
+    var st = tblClone();
+    if (st.phase !== "discard" || st.turn !== 0) return;
+    var tile = st.players[0].hand[tblSelected];
+    if (tile === undefined) return;
+    tblDiscardTile(st, 0, tile);
+    tblCommit(st);
   });
   bind("tbl-next", function(){
     var st = tbl;
