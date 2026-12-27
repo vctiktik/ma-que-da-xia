@@ -62,8 +62,8 @@
       .tile-last{ box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 2px var(--gold), 0 0 10px rgb(212 175 55 / .9), 0 2px 0 #6f9455, 0 4px 6px rgb(0 0 0 / .45); }
       .tile-back{
         position:relative; border:1px solid #d8cdb0; border-radius:12% / 9%; background-color:#175c46; aspect-ratio:3/4; flex-shrink:0;
-        background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), linear-gradient(180deg,#1d7053,#0f4633);
-        box-shadow: inset 0 0 0 1.5px rgb(247 241 222 / .85), inset 0 0 0 2.5px rgb(44 95 115 / .8), 0 2px 0 #6f9455, 0 3px 5px rgb(0 0 0 / .45);
+        background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / .12) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .12) 0 1px, transparent 1px 5px), linear-gradient(180deg,#22755a 0%,#175c46 74%,#e9dfc0 74%,#f7f1de 88%,#d9cba6 100%);
+        box-shadow: inset 0 0 0 1.5px rgb(247 241 222 / .85), inset 0 -3px 4px rgb(120 95 40 / .35), 0 2px 0 #6f9455, 0 4px 6px rgb(0 0 0 / .5);
       }
 
       /* surfaces */
@@ -121,7 +121,7 @@
       .cat-mood-badge{ position:absolute; top:4px; right:4px; display:flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:rgb(253 248 234 / .94); border:1.5px solid var(--gold); color:#9c1414; font-size:12px; font-weight:900; line-height:1; box-shadow:0 2px 6px rgb(0 0 0 / .3); }
 
       /* ===== 自由模式枱面（跟規格圖）：金邊 HUD、獎章貓座、大金羅盤、直向暗牌、木欄手牌 ===== */
-      .hud-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; margin-top:.45rem; padding:.38rem .45rem; border-radius:14px; background:linear-gradient(180deg, rgb(6 42 24 / .94), rgb(4 28 16 / .96)); border:1.5px solid rgb(212 175 55 / .65); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(0 0 0 / .35); }
+      .hud-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; margin-top:.45rem; margin-bottom:.45rem; padding:.38rem .45rem; border-radius:14px; background:linear-gradient(180deg, rgb(6 42 24 / .94), rgb(4 28 16 / .96)); border:1.5px solid rgb(212 175 55 / .65); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(0 0 0 / .35); }
       .hud-plaque{ display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; padding:.26rem .5rem .2rem; border-radius:9px; color:#4a3205; background:linear-gradient(180deg,#f4dc8a,#c9a227); border:1px solid #8a6d1c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 2px rgb(138 109 28 / .3), 0 3px 8px rgb(0 0 0 / .4); white-space:nowrap; flex-shrink:0; }
       .hud-plaque .hp-name{ font-size:15px; font-weight:900; letter-spacing:.08em; }
       .hud-plaque .hp-paw{ font-size:9px; margin-top:2px; }
@@ -131,17 +131,14 @@
       .hud-lv{ color:#3d2c05; font-weight:900; background:linear-gradient(180deg,#f0d47c,#c9a227); border-color:#8a6d1c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 3px 8px rgb(0 0 0 / .35); }
       .coin-dot{ display:inline-block; width:13px; height:13px; border-radius:50%; background:radial-gradient(circle at 35% 32%, #ffe98a, #c9a227 70%, #8a6d1c); border:1px solid #8a6d1c; flex-shrink:0; }
       .hud-quit{ padding:.3rem .6rem; font-size:11.5px; flex-shrink:0; }
-      .felt{ position:relative; margin-top:.45rem; display:flex; min-height:0; flex:1; flex-direction:column; padding:.5rem .45rem .45rem; border-radius:18px; border:1px solid rgb(212 175 55 / .4); background:radial-gradient(ellipse 85% 60% at 50% 42%, rgb(31 106 64 / .45), rgb(6 38 22 / .55) 80%); box-shadow: inset 0 0 42px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .05); overflow:hidden; }
-      .corner-orn{ position:absolute; width:24px; height:24px; pointer-events:none; z-index:0; }
-      .corner-orn::before,.corner-orn::after{ content:""; position:absolute; border:0 solid rgb(212 175 55 / .75); }
-      .corner-orn::before{ inset:0; }
-      .corner-orn::after{ inset:5px; }
-      .corner-tl{ top:5px; left:5px; } .corner-tl::before{ border-top-width:2px; border-left-width:2px; } .corner-tl::after{ border-top-width:1.5px; border-left-width:1.5px; }
-      .corner-tr{ top:5px; right:5px; } .corner-tr::before{ border-top-width:2px; border-right-width:2px; } .corner-tr::after{ border-top-width:1.5px; border-right-width:1.5px; }
-      .corner-bl{ bottom:5px; left:5px; } .corner-bl::before{ border-bottom-width:2px; border-left-width:2px; } .corner-bl::after{ border-bottom-width:1.5px; border-left-width:1.5px; }
-      .corner-br{ bottom:5px; right:5px; } .corner-br::before{ border-bottom-width:2px; border-right-width:2px; } .corner-br::after{ border-bottom-width:1.5px; border-right-width:1.5px; }
-      .corner-char{ position:absolute; bottom:0; z-index:2; font-size:54px; font-weight:900; line-height:1; color:rgb(212 175 55 / .15); pointer-events:none; user-select:none; }
-      .cat-medal{ position:relative; flex-shrink:0; border-radius:50%; padding:3px; background:repeating-conic-gradient(from 6deg, #eed374 0deg 9deg, #b98c2e 9deg 18deg); box-shadow: 0 0 0 1.5px #7a5c14, inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); }
+      .felt{ position:relative; margin-top:auto; margin-bottom:auto; margin-left:auto; margin-right:auto; width:min(100%, 62dvh); aspect-ratio:1 / 1.04; display:flex; min-height:0; flex:none; flex-direction:column; padding:.5rem .45rem .45rem; border-radius:18px; border:1px solid rgb(212 175 55 / .4); background:radial-gradient(ellipse 88% 66% at 50% 40%, rgb(38 122 72 / .5), rgb(6 38 22 / .6) 82%); box-shadow: inset 0 0 46px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .05); overflow:hidden; }
+      .corner-orn{ position:absolute; width:27px; height:27px; pointer-events:none; z-index:0; opacity:.85; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22.5 22.5 H1.5 V1.5 H20 V9 H9 V17 H15.5' fill='none' stroke='%23d4af37' stroke-width='1.7'/%3E%3C/svg%3E") center / contain no-repeat; }
+      .corner-tl{ top:5px; left:5px; }
+      .corner-tr{ top:5px; right:5px; transform:scaleX(-1); }
+      .corner-bl{ bottom:5px; left:5px; transform:scaleY(-1); }
+      .corner-br{ bottom:5px; right:5px; transform:scale(-1); }
+      .corner-char{ position:absolute; bottom:2px; z-index:2; font-size:60px; font-weight:900; line-height:1; color:rgb(212 175 55 / .15); pointer-events:none; user-select:none; }
+      .cat-medal{ position:relative; flex-shrink:0; border-radius:50%; padding:3.5px; background:repeating-conic-gradient(from 6deg, #f4dc8a 0deg 8deg, #c39a35 8deg 15deg, #8a6d1c 15deg 18deg); box-shadow: 0 0 0 1.5px #7a5c14, inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); }
       .cat-medal .medal-img{ display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 8%; border:2px solid #fdf6da; background:#f4f0e6; }
       .cat-medal .cat-mood{ border-radius:50%; overflow:hidden; }
       .cat-medal .cat-mood-badge{ top:0; right:0; min-width:16px; height:16px; font-size:10px; }
@@ -149,9 +146,12 @@
       @keyframes medal-pulse{ 0%,100%{ box-shadow: 0 0 0 2px #ffe98a, 0 0 13px 3px rgb(240 212 124 / .55), inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); } 50%{ box-shadow: 0 0 0 2px #ffe98a, 0 0 22px 7px rgb(240 212 124 / .85), inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); } }
       .seat-name{ margin:0; font-size:12.5px; font-weight:900; line-height:1.25; }
       .seat-wind{ color:var(--gold); font-weight:900; }
-      .backs-col{ display:flex; min-height:0; flex:1; flex-direction:column; gap:2px; width:80%; }
-      .tile-back-v{ flex:1 1 0; min-height:9px; width:100%; border:1px solid #d8cdb0; border-radius:4px; background-color:#175c46; background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), linear-gradient(180deg,#1d7053,#0f4633); box-shadow: inset 0 0 0 1.5px rgb(247 241 222 / .8), 0 1px 2px rgb(0 0 0 / .4); }
-      .compass-wrap{ position:relative; flex-shrink:0; }
+      .backs-col{ display:flex; flex:none; flex-direction:column; gap:2px; width:82%; }
+      .tile-back-v{ flex:none; height:14px; width:100%; border:1px solid #c9bb92; border-radius:3px; background-color:#175c46; background-image:linear-gradient(90deg, #f7f1de 0%, #efe5c6 30%, #d9cba6 36%, #22755a 42%, #175c46 78%, #0f4633 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 2px rgb(0 0 0 / .28), 0 1px 2px rgb(0 0 0 / .45); }
+      .tile-back-v.flip{ background-image:linear-gradient(270deg, #f7f1de 0%, #efe5c6 30%, #d9cba6 36%, #22755a 42%, #175c46 78%, #0f4633 100%); }
+      @media (min-width:768px){ .tile-back-v{ height:18px; } }
+      .compass-wrap{ position:relative; flex-shrink:0; width:min(142px,37vw); height:min(142px,37vw); }
+      @media (min-width:768px){ .compass-wrap{ width:188px; height:188px; } }
       .compass-halo{ position:absolute; inset:0; border-radius:50%; border:1px solid rgb(212 175 55 / .16); }
       .compass-ring{ position:absolute; inset:8.5%; }
       .compass-dir{ position:absolute; z-index:2; font-size:15px; font-weight:900; color:rgb(212 175 55 / .5); line-height:1; transform:translate(-50%,-50%); }
@@ -162,7 +162,7 @@
       .compass-turn.off{ color:var(--dim); background:rgb(3 22 13 / .66); border-color:rgb(212 175 55 / .4); box-shadow:none; }
       .seat-ribbon{ display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .85rem .3rem .6rem; font-size:13px; font-weight:900; color:#eafaf0; background:linear-gradient(180deg,#2e7d4f,#175c46); border:1px solid rgb(212 175 55 / .7); border-radius:6px; clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); }
       .shanten-cap{ display:inline-flex; align-items:center; border-radius:999px; padding:.28rem .6rem; font-size:12px; font-weight:900; color:var(--text); background:rgb(3 22 13 / .66); border:1px solid rgb(212 175 55 / .45); white-space:nowrap; }
-      .wood-rail{ margin-top:.4rem; padding:.5rem .45rem .55rem; border-radius:12px; border:1px solid #170d06; background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 2px, transparent 2px 92px), linear-gradient(180deg,#5d3d20,#3c2412 55%,#2e1c10); box-shadow: inset 0 2px 0 rgb(240 212 124 / .28), inset 0 -6px 12px rgb(0 0 0 / .5), 0 6px 14px rgb(0 0 0 / .4); }
+      .wood-rail{ margin-top:.4rem; padding:.62rem .45rem .55rem; border-radius:12px; border:1px solid #170d06; background-image: linear-gradient(180deg, rgb(0 0 0 / .5) 0 5px, rgb(255 235 180 / .1) 5px 7px, transparent 10px), repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 2px, transparent 2px 92px), linear-gradient(180deg,#5d3d20,#3c2412 55%,#2e1c10); box-shadow: inset 0 2px 0 rgb(240 212 124 / .28), inset 0 14px 13px -8px rgb(0 0 0 / .7), inset 0 -6px 12px rgb(0 0 0 / .5), 0 6px 14px rgb(0 0 0 / .4); }
       .tile-drawn{ transform:rotate(-9deg) translateY(-5px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 2px var(--gold), 0 0 16px rgb(212 175 55 / .9), 0 5px 0 #6f9455, 0 8px 10px rgb(0 0 0 / .5); }
       .action-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.55rem 0 .7rem; }
       .btn-hint-green{ color:#eafaf0; background:linear-gradient(180deg,#2e9e5b,#166534); border:1px solid #7dd3a8; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 -2px 4px rgb(0 0 0 / .3), 0 5px 14px rgb(0 0 0 / .4); }
@@ -2580,14 +2580,38 @@ function hudBarHTML(s, rule){
     + '</div>';
 }
 function compassSVG(){
+  var ticks = "", gems = "", star = "", i, a, rad, x1, y1, x2, y2;
+  for (i = 0; i < 72; i++){
+    a = (i / 72) * Math.PI * 2; rad = i % 6 === 0 ? 43.4 : 44.6;
+    x1 = 50 + Math.cos(a) * rad; y1 = 50 + Math.sin(a) * rad;
+    x2 = 50 + Math.cos(a) * 46.8; y2 = 50 + Math.sin(a) * 46.8;
+    ticks += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#7a5c14" stroke-width="'+(i % 6 === 0 ? 0.9 : 0.55)+'"/>';
+  }
+  var pts = [];
+  for (i = 0; i < 16; i++){
+    a = (i / 16) * Math.PI * 2 - Math.PI / 2;
+    var r = i % 4 === 0 ? 41 : i % 4 === 2 ? 33.5 : 24.5;
+    pts.push((50 + Math.cos(a) * r).toFixed(1) + "," + (50 + Math.sin(a) * r).toFixed(1));
+  }
+  star = '<polygon points="'+pts.join(" ")+'" fill="#2c8a6e" stroke="#e9cd6d" stroke-width="1.1" stroke-linejoin="round"/>';
+  var gemAt = function(ang){
+    a = ang * Math.PI / 180; var gx = 50 + Math.cos(a) * 45.1, gy = 50 + Math.sin(a) * 45.1;
+    return '<polygon points="'+gx.toFixed(1)+','+(gy - 2.6).toFixed(1)+' '+(gx + 2.6).toFixed(1)+','+gy.toFixed(1)+' '+gx.toFixed(1)+','+(gy + 2.6).toFixed(1)+' '+(gx - 2.6).toFixed(1)+','+gy.toFixed(1)+'" fill="#2c8a6e" stroke="#f0d47c" stroke-width="0.6"/>';
+  };
+  gems = gemAt(-90) + gemAt(0) + gemAt(90) + gemAt(180);
   return '<svg viewBox="0 0 100 100" aria-hidden="true" style="display:block;width:100%;height:100%">'
-    + '<defs><radialGradient id="cmpCore" cx="50%" cy="38%" r="68%"><stop offset="0%" stop-color="#22784a"/><stop offset="100%" stop-color="#0a3520"/></radialGradient>'
-    + '<linearGradient id="cmpGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0d47c"/><stop offset="100%" stop-color="#a8842a"/></linearGradient></defs>'
-    + '<circle cx="50" cy="50" r="48.6" fill="none" stroke="url(#cmpGold)" stroke-width="2.4"/>'
-    + '<circle cx="50" cy="50" r="45.4" fill="none" stroke="#7a5c14" stroke-width="0.7"/>'
-    + '<polygon points="97,50 80.5,62.6 79.7,79.7 62.6,80.5 50,97 37.4,80.5 20.3,79.7 19.5,62.6 3,50 19.5,37.4 20.3,20.3 37.4,19.5 50,3 62.6,19.5 79.7,20.3 80.5,37.4" fill="url(#cmpGold)" stroke="#7a5c14" stroke-width="0.8" stroke-linejoin="round"/>'
-    + '<circle cx="50" cy="50" r="26.5" fill="url(#cmpCore)" stroke="#e9cd6d" stroke-width="1.6"/>'
-    + '<g fill="#2c8a6e" stroke="#e9cd6d" stroke-width="0.5"><polygon points="50,1.6 52.4,4 50,6.4 47.6,4"/><polygon points="95.6,47.6 98,50 95.6,52.4 93.2,50"/><polygon points="50,93.6 52.4,96 50,98.4 47.6,96"/><polygon points="4.4,47.6 6.8,50 4.4,52.4 2,50"/></g>'
+    + '<defs><radialGradient id="cmpCore" cx="50%" cy="36%" r="70%"><stop offset="0%" stop-color="#22784a"/><stop offset="72%" stop-color="#11402a"/><stop offset="100%" stop-color="#082b1a"/></radialGradient>'
+    + '<linearGradient id="cmpGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f6e08a"/><stop offset="52%" stop-color="#d9b84a"/><stop offset="100%" stop-color="#9a7a24"/></linearGradient>'
+    + '<radialGradient id="cmpRing" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#e8cd6d"/><stop offset="100%" stop-color="#a8842a"/></radialGradient></defs>'
+    + '<circle cx="50" cy="50" r="49" fill="url(#cmpRing)" stroke="#6d5310" stroke-width="1"/>'
+    + '<circle cx="50" cy="50" r="47" fill="none" stroke="#8a6d1c" stroke-width="3.6"/>'
+    + ticks
+    + '<circle cx="50" cy="50" r="42.6" fill="#0d3a24" stroke="#e9cd6d" stroke-width="1.2"/>'
+    + star
+    + '<circle cx="50" cy="50" r="35.5" fill="none" stroke="rgb(240 212 124 / .45)" stroke-width="0.7" stroke-dasharray="3 2.4"/>'
+    + '<circle cx="50" cy="50" r="22.5" fill="url(#cmpCore)" stroke="#e9cd6d" stroke-width="1.8"/>'
+    + '<circle cx="50" cy="50" r="19.8" fill="none" stroke="rgb(240 212 124 / .35)" stroke-width="0.6"/>'
+    + gems
     + '</svg>';
 }
 function compassHTML(s){
@@ -2595,7 +2619,7 @@ function compassHTML(s){
   if (s.phase === "over"){ turnTxt = "本局結束"; off = true; }
   else if (s.turn === 0){ turnTxt = "輪到你"; }
   else { turnTxt = "輪到" + (SEAT_CATS[s.turn] ? SEAT_CATS[s.turn].name.split(" ")[0] : ""); off = true; }
-  return '<div class="compass-wrap" style="width:min(150px,36vw);height:min(150px,36vw)">'
+  return '<div class="compass-wrap">'
     + '<div class="compass-halo" aria-hidden="true"></div>'
     + '<span class="compass-dir font-display" style="left:50%;top:4%" aria-hidden="true">東</span>'
     + '<span class="compass-dir font-display" style="left:96%;top:50%" aria-hidden="true">南</span>'
@@ -2621,18 +2645,18 @@ function opponentHTML(seat, pos){
   if (pos === "top"){
     for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back" style="flex:1 1 0;min-width:0"></div>';
     return '<div style="position:relative;z-index:1">'
-      + '<div style="display:flex;align-items:center;gap:.55rem">'
-      + catMedalHTML(cat, mood, 56, isTurn)
-      + '<div style="min-width:0;flex:1"><p class="seat-name">'+esc(cat.name)+' <span class="seat-wind font-display">'+wind+'</span>'+dealerTag+thinking+'</p>'
-      + '<div style="margin-top:.3rem;display:flex;gap:2px" role="img" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻暗牌">'+backs+'</div></div>'
+      + '<div style="display:flex;align-items:center;justify-content:center;gap:.55rem">'
+      + catMedalHTML(cat, mood, 50, isTurn)
+      + '<div style="min-width:0"><p class="seat-name">'+esc(cat.name)+' <span class="seat-wind font-display">'+wind+'</span>'+dealerTag+thinking+'</p>'
+      + '<div style="margin-top:.3rem;display:flex;gap:2px;width:min(56vw,300px)" role="img" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻暗牌">'+backs+'</div></div>'
       + '</div>'
-      + (player.melds.length ? '<div style="margin-top:.3rem;display:flex;justify-content:flex-end" aria-label="'+esc(cat.name)+'嘅明牌">' + meldRowHTML(player.melds, 16) + '</div>' : '')
+      + (player.melds.length ? '<div style="margin-top:.3rem;display:flex;justify-content:center" aria-label="'+esc(cat.name)+'嘅明牌">' + meldRowHTML(player.melds, 16) + '</div>' : '')
       + '</div>';
   }
-  for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back-v"></div>';
+  for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back-v'+(pos === "right" ? " flip" : "")+'"></div>';
   return '<div style="position:relative;z-index:1;display:flex;width:15%;max-width:4.2rem;flex-shrink:0;flex-direction:column;align-items:center;gap:.3rem">'
-    + catMedalHTML(cat, mood, 50, isTurn)
-    + '<p class="seat-name" style="text-align:center;font-size:11px;letter-spacing:0">'+esc(cat.name)+'<br><span class="seat-wind font-display" style="font-size:13px">'+wind+'</span>'+dealerTag+'</p>'
+    + catMedalHTML(cat, mood, 46, isTurn)
+    + '<p class="seat-name" style="text-align:center;font-size:10.5px;letter-spacing:0;white-space:nowrap">'+esc(cat.name)+'<br><span class="seat-wind font-display" style="font-size:13px">'+wind+'</span>'+dealerTag+'</p>'
     + (isTurn ? '<p style="margin:0;font-size:10.5px;font-weight:800;line-height:1;color:var(--gold)">諗緊…</p>' : '')
     + '<div class="backs-col" role="img" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻暗牌">'+backs+'</div>'
     + (player.melds.length ? '<div style="display:flex;justify-content:center" aria-label="'+esc(cat.name)+'嘅明牌">' + meldRowHTML(player.melds, 11) + '</div>' : '')
@@ -2688,14 +2712,14 @@ function renderTable(){
     + opponentHTML(3, "left")
     + '<div style="display:flex;min-width:0;flex:1;flex-direction:column;align-items:center">'
     + '<p role="status" style="margin:0;text-align:center;font-size:16px;font-weight:900;line-height:1.4">'+esc(s.message)+'</p>'
-    + '<div style="display:flex;min-height:0;width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.2rem 0">'
-    + discardPoolHTML(s.players[2].discards, 6, 3, 20, s.lastDiscard && s.lastDiscard.seat === 2)
+    + '<div style="display:flex;min-height:0;width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:.32rem;padding:.2rem 0">'
+    + discardPoolHTML(s.players[2].discards, 6, 3, 16, s.lastDiscard && s.lastDiscard.seat === 2)
     + '<div style="display:flex;width:100%;align-items:center;justify-content:center;gap:.3rem">'
-    + discardPoolHTML(s.players[3].discards, 3, 6, 11, s.lastDiscard && s.lastDiscard.seat === 3)
+    + discardPoolHTML(s.players[3].discards, 3, 6, 10, s.lastDiscard && s.lastDiscard.seat === 3)
     + compassHTML(s)
-    + discardPoolHTML(s.players[1].discards, 3, 6, 11, s.lastDiscard && s.lastDiscard.seat === 1)
+    + discardPoolHTML(s.players[1].discards, 3, 6, 10, s.lastDiscard && s.lastDiscard.seat === 1)
     + '</div>'
-    + discardPoolHTML(me.discards, 6, 3, 20, s.lastDiscard && s.lastDiscard.seat === 0)
+    + discardPoolHTML(me.discards, 6, 3, 16, s.lastDiscard && s.lastDiscard.seat === 0)
     + '</div>'
     + '<p style="margin:0;text-align:center;font-size:12px;font-weight:600;color:var(--dim)">'
     + (s.phase === "discard" && s.turn === 0 ? "撳一隻牌揀定，再撳多次打出" : s.phase === "claim" && s.lastDiscard ? seatName(s.lastDiscard.seat) + "打" + tileName(s.lastDiscard.tile) + "，你要唔要？" : s.phase === "ai" ? "輪到" + seatName(s.turn) + "諗緊…" : "")
