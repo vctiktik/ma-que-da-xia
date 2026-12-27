@@ -1,0 +1,2537 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>麻雀大俠</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#14532d; --bg-deep:#07271a; --surface:#f7f1de; --text:#f5efdc; --ink:#22303a;
+        --dim:#b7d3c0; --border:#1e5c3a; --accent:#b91c1c; --gold:#d4af37; --gold-deep:#a8842a; --teal:#2c5f73;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{ --bg:#0d3d24; --bg-deep:#041a10; --dim:#9fc4ab; --gold:#dcb84a; }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; }
+      body{
+        font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+        background:
+          radial-gradient(ellipse 90% 62% at 50% 38%, rgb(255 246 200 / .1), transparent 60%),
+          radial-gradient(125% 95% at 50% 32%, var(--bg) 0%, var(--bg-deep) 88%);
+        background-attachment:fixed;
+        color:var(--text);
+        box-shadow: inset 0 0 0 5px #2e1c10, inset 0 0 0 7px #5d3d20, inset 0 0 110px rgb(0 0 0 / .55);
+        min-height:100dvh;
+      }
+      body::before{
+        content:""; position:fixed; inset:7px; pointer-events:none; z-index:0; opacity:.5;
+        background-image:
+          repeating-linear-gradient(0deg, rgb(255 255 255 / .022) 0 1px, transparent 1px 3px),
+          repeating-linear-gradient(90deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 3px);
+      }
+      #app{ position:relative; z-index:1; }
+      .font-display{ font-family:"Kaiti TC","STKaiti","DFKai-SB","KaiTi","Songti TC","PMingLiU",serif; letter-spacing:.06em; }
+      .wrap{ margin:0 auto; width:100%; max-width:28rem; padding:0 1rem; }
+      @media (min-width:768px){ .wrap{ max-width:32rem; } .wrap-wide{ max-width:42rem; } }
+      .pt-safe{ padding-top: env(safe-area-inset-top, 0px); }
+      .pb-safe{ height: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      /* tiles */
+      .tile{
+        position:relative; background:linear-gradient(180deg,#fffdf4 0%,#fbf5e2 72%,#f1e5c6 100%);
+        border:1px solid #cdbd94; border-radius:11% / 8.5%;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -2px 3px rgb(160 130 70 / .18), 0 3px 0 #6f9455, 0 5px 7px rgb(0 0 0 / .45);
+        padding:0; aspect-ratio:3/4;
+      }
+      .tile svg{ display:block; width:100%; height:100%; }
+      button.tile{ cursor:pointer; font:inherit; }
+      button.tile:disabled{ cursor:default; }
+      .tile-sel{ box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 2px var(--gold), 0 0 16px rgb(212 175 55 / .85), 0 5px 0 #6f9455, 0 9px 12px rgb(0 0 0 / .5); }
+      .tile-hint{ box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 2px #7dd3fc, 0 0 13px rgb(125 211 252 / .75), 0 3px 0 #6f9455, 0 5px 7px rgb(0 0 0 / .45); }
+      .tile-ok{ box-shadow:0 0 0 2.5px #2e9e5b, 0 0 12px rgb(46 158 91 / .7), 0 3px 0 #6f9455, 0 5px 7px rgb(0 0 0 / .45); }
+      .tile-miss{ box-shadow:0 0 0 2.5px #e0a81c, 0 0 12px rgb(224 168 28 / .75), 0 3px 0 #6f9455, 0 5px 7px rgb(0 0 0 / .45); }
+      .tile-bad{ box-shadow:0 0 0 2.5px #c62828, 0 0 12px rgb(198 40 40 / .7), 0 3px 0 #6f9455, 0 5px 7px rgb(0 0 0 / .45); }
+      .tile-last{ box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 2px var(--gold), 0 0 10px rgb(212 175 55 / .9), 0 2px 0 #6f9455, 0 4px 6px rgb(0 0 0 / .45); }
+      .tile-back{
+        position:relative; border:1px solid #d8cdb0; border-radius:12% / 9%; background-color:#175c46; aspect-ratio:3/4; flex-shrink:0;
+        background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 5px), linear-gradient(180deg,#1d7053,#0f4633);
+        box-shadow: inset 0 0 0 1.5px rgb(247 241 222 / .85), inset 0 0 0 2.5px rgb(44 95 115 / .8), 0 2px 0 #6f9455, 0 3px 5px rgb(0 0 0 / .45);
+      }
+
+      /* surfaces */
+      .panel{ background:linear-gradient(180deg, rgb(5 34 21 / .72), rgb(4 26 16 / .8)); border:1px solid rgb(212 175 55 / .32); border-radius:16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 6px 16px rgb(0 0 0 / .35); }
+      .card-ivory{ background:linear-gradient(180deg,#fdf8ea,#f3ead2); color:var(--ink); border:1px solid #d9c9a3; border-radius:16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 4px 0 rgb(111 148 85 / .55), 0 8px 16px rgb(0 0 0 / .35); }
+      .turn-glow{ border-color:rgb(212 175 55 / .85) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px rgb(212 175 55 / .6), 0 0 20px rgb(212 175 55 / .45) !important; }
+      .gold-rule{ height:1px; background:linear-gradient(90deg, transparent, rgb(212 175 55 / .75), transparent); }
+      .compass{ background:radial-gradient(circle at 50% 38%, #1d6a42, #0a3520 78%); border:1.5px solid rgb(212 175 55 / .8); box-shadow: inset 0 0 0 3px rgb(4 26 16 / .55), inset 0 0 14px rgb(0 0 0 / .5), 0 4px 10px rgb(0 0 0 / .45); }
+
+      /* HUD & buttons */
+      .hud-chip{ display:inline-flex; align-items:center; gap:.25rem; white-space:nowrap; border-radius:999px; padding:.2rem .42rem; font-size:11.5px; font-weight:700; letter-spacing:.02em; color:var(--text); background:rgb(3 22 13 / .62); border:1px solid rgb(212 175 55 / .3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
+      .hud-chip-tight{ padding:.14rem .32rem; font-size:11px; }
+      .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.4rem; border-radius:999px; font-weight:900; letter-spacing:.04em; transition:transform .08s ease, filter .12s ease; cursor:pointer; font-family:inherit; border:none; background:none; color:inherit; }
+      .btn:active{ transform:scale(.97); }
+      .btn:disabled{ cursor:not-allowed; opacity:.45; filter:saturate(.45); }
+      .btn-primary{ color:#fff7e0; background:linear-gradient(180deg,#d32f2f,#9c1414); border:1px solid #e8c766; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 4px rgb(0 0 0 / .3), 0 5px 14px rgb(0 0 0 / .45); }
+      .btn-gold{ color:#3d2c05; background:linear-gradient(180deg,#f0d47c,#c9a227); border:1px solid #8a6d1c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), inset 0 -2px 4px rgb(120 85 10 / .35), 0 5px 14px rgb(0 0 0 / .4); }
+      .btn-teal{ color:#eaf4f8; background:linear-gradient(180deg,#356f87,#1e4657); border:1px solid #7fb2c4; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 -2px 4px rgb(0 0 0 / .3), 0 5px 14px rgb(0 0 0 / .4); }
+      .btn-ghost{ color:var(--text); background:rgb(3 22 13 / .66); border:1px solid rgb(212 175 55 / .45); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 4px 10px rgb(0 0 0 / .35); }
+      .btn-ivory{ color:var(--ink); background:linear-gradient(180deg,#fdf8ea,#efe3c4); border:1px solid #cbb887; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 3px 0 rgb(111 148 85 / .5), 0 6px 12px rgb(0 0 0 / .3); }
+
+      .feedback-ok{ border:1px solid rgb(110 231 183 / .5); background:rgb(2 44 34 / .78); color:#ecfdf5; border-radius:16px; }
+      .feedback-bad{ border:1px solid rgb(252 165 165 / .4); background:rgb(69 10 10 / .78); color:#fef2f2; border-radius:16px; }
+      .badge{ position:absolute; right:-6px; top:-6px; display:flex; height:20px; min-width:20px; align-items:center; justify-content:center; border-radius:999px; padding:0 2px; font-size:11px; font-weight:900; box-shadow:0 2px 6px rgb(0 0 0 / .4); z-index:5; }
+      .speech-arrow{ position:absolute; left:-6px; top:32px; height:16px; width:16px; transform:rotate(45deg); border-bottom:1px solid #d9c9a3; border-left:1px solid #d9c9a3; background:#f8f0da; }
+      .speech-arrow-l{ position:absolute; left:-6px; top:24px; height:14px; width:14px; transform:rotate(45deg); border-bottom:1px solid #d9c9a3; border-left:1px solid #d9c9a3; background:#f8f0da; }
+
+      /* motion */
+      @keyframes cat-bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
+      @keyframes cat-shake{ 0%,100%{ transform:translateX(0) rotate(0deg);} 20%{ transform:translateX(-5px) rotate(-2.5deg);} 40%{ transform:translateX(5px) rotate(2.5deg);} 60%{ transform:translateX(-4px) rotate(-1.5deg);} 80%{ transform:translateX(4px) rotate(1.5deg);} }
+      @keyframes cat-laugh{ 0%,100%{ transform:rotate(-2.5deg) translateY(0);} 50%{ transform:rotate(2.5deg) translateY(-5px);} }
+      @keyframes heart-float{ 0%{ transform:translateY(6px) scale(.6); opacity:0;} 25%{ opacity:1;} 100%{ transform:translateY(-34px) scale(1.25); opacity:0;} }
+      @keyframes deal-in{ from{ transform:translateY(12px) rotate(-1.5deg); opacity:0;} to{ transform:translateY(0) rotate(0deg); opacity:1;} }
+      @keyframes pop-in{ from{ transform:scale(.88); opacity:0;} to{ transform:scale(1); opacity:1;} }
+      @keyframes discard-pop{ 0%{ transform:scale(1.35) translateY(-4px);} 100%{ transform:scale(1) translateY(0);} }
+      .cat-bob{ animation:cat-bob 2.8s ease-in-out infinite; }
+      .cat-shake{ animation:cat-shake .55s ease-in-out 2; }
+      .cat-laugh{ animation:cat-laugh .45s ease-in-out 4; }
+      .heart-float{ animation:heart-float 1.5s ease-out forwards; }
+      .deal-in{ animation:deal-in .35s ease-out backwards; }
+      .pop-in{ animation:pop-in .3s ease-out backwards; }
+      .discard-pop{ animation:discard-pop .28s ease-out backwards; }
+      @media (prefers-reduced-motion: reduce){
+        .cat-bob,.cat-shake,.cat-laugh,.heart-float,.deal-in,.pop-in,.discard-pop{ animation:none; }
+      }
+      .screen{ display:flex; flex-direction:column; min-height:100dvh; }
+      .screen-fixed{ height:100dvh; overflow-x:clip; }
+      .hand-row{ display:flex; align-items:flex-end; gap:1px; }
+      .hand-row .tile{ min-width:0; flex:1 1 0; }
+      .sound-btn{ position:relative; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+"use strict";
+/* ================================================================
+   麻雀大俠 — public static edition
+   Hong Kong mahjong: free table vs 3 cats, tenpai drill,
+   fan-counting trainer, 18-tile stacking challenge, tutorial.
+   Sound effects are synthesized live with Web Audio (no files).
+   Best records are kept locally (localStorage, dual-key backup) and,
+   when signed in with Google, synced to a Supabase table.
+   ================================================================ */
+
+/* ---------------- sound engine (Web Audio, synthesized) ---------------- */
+var SoundFX = (function(){
+  var ctx = null, master = null, muted = false;
+  try { muted = localStorage.getItem("ma-que-da-xia-2-muted") === "1"; } catch(e) {}
+  function ensure(){
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+    return ctx;
+  }
+  function env(gainNode, t0, peak, dur){
+    gainNode.gain.setValueAtTime(0.0001, t0);
+    gainNode.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + 0.008);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  }
+  function tone(freq, t0, dur, type, peak, slideTo){
+    if (!ensure() || muted) return;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    env(g, t0, peak || 0.2, dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(t0, dur, peak, freq, q){
+    if (!ensure() || muted) return;
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1800; f.Q.value = q || 0.9;
+    var g = ctx.createGain(); env(g, t0, peak || 0.25, dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t0);
+  }
+  function now(){ return ensure() ? ctx.currentTime : 0; }
+  return {
+    unlock: function(){ ensure(); },
+    isMuted: function(){ return muted; },
+    toggle: function(){
+      muted = !muted;
+      try { localStorage.setItem("ma-que-da-xia-2-muted", muted ? "1" : "0"); } catch(e) {}
+      if (!muted) this.click();
+      return muted;
+    },
+    click: function(){ var t = now(); noise(t, 0.05, 0.18, 2600, 1.2); tone(1500, t, 0.04, "triangle", 0.06); },
+    select: function(){ var t = now(); noise(t, 0.04, 0.12, 3200, 1.4); tone(1900, t, 0.035, "triangle", 0.05); },
+    draw: function(){ var t = now(); noise(t, 0.07, 0.16, 1500, 0.8); tone(620, t, 0.06, "sine", 0.07, 480); },
+    discard: function(){ var t = now(); noise(t, 0.09, 0.34, 950, 0.7); tone(210, t, 0.11, "sine", 0.3, 120); tone(88, t, 0.13, "sine", 0.18, 60); },
+    knock: function(){ var t = now(); noise(t, 0.06, 0.3, 1100, 0.8); tone(240, t, 0.08, "sine", 0.26, 140); noise(t + 0.13, 0.06, 0.3, 1100, 0.8); tone(240, t + 0.13, 0.08, "sine", 0.26, 140); },
+    kong: function(){ var t = now(); for (var i = 0; i < 3; i++){ noise(t + i * 0.1, 0.06, 0.3, 1000, 0.8); tone(230, t + i * 0.1, 0.09, "sine", 0.26, 130); } tone(523, t + 0.32, 0.16, "triangle", 0.12); tone(784, t + 0.32, 0.2, "triangle", 0.1); },
+    correct: function(){ var t = now(); tone(659, t, 0.12, "triangle", 0.16); tone(880, t + 0.09, 0.2, "triangle", 0.16); },
+    wrong: function(){ var t = now(); tone(196, t, 0.22, "sawtooth", 0.1, 147); tone(147, t + 0.05, 0.26, "sawtooth", 0.08, 110); },
+    heart: function(){ var t = now(); tone(784, t, 0.1, "sine", 0.14); tone(1047, t + 0.08, 0.18, "sine", 0.14); tone(1319, t + 0.16, 0.24, "sine", 0.1); },
+    win: function(){ var t = now(); var notes = [523, 659, 784, 1047, 784, 1047, 1319]; for (var i = 0; i < notes.length; i++) tone(notes[i], t + i * 0.11, 0.24, "triangle", 0.16); noise(t, 0.5, 0.06, 4000, 0.4); },
+    lose: function(){ var t = now(); var notes = [392, 370, 349, 311]; for (var i = 0; i < notes.length; i++) tone(notes[i], t + i * 0.16, 0.26, "triangle", 0.12); },
+    drop: function(h){ var t = now(); var f = 300 + (h || 0) * 14; noise(t, 0.07, 0.3, 1000, 0.8); tone(f, t, 0.09, "sine", 0.26, f * 0.55); },
+    perfect: function(){ var t = now(); tone(1047, t, 0.1, "sine", 0.14); tone(1319, t + 0.07, 0.12, "sine", 0.14); tone(1568, t + 0.14, 0.2, "sine", 0.12); },
+    collapse: function(){ var t = now(); noise(t, 0.55, 0.4, 700, 0.4); noise(t + 0.1, 0.5, 0.3, 500, 0.4); tone(160, t, 0.55, "sine", 0.3, 45); for (var i = 0; i < 5; i++) noise(t + 0.08 + i * 0.09, 0.08, 0.22, 900 + Math.random() * 700, 0.8); },
+    deal: function(){ var t = now(); for (var i = 0; i < 4; i++) noise(t + i * 0.07, 0.05, 0.14, 1700, 0.9); }
+  };
+})();
+document.addEventListener("pointerdown", function(){ SoundFX.unlock(); }, { passive: true });
+
+/* ---------------- shared helpers ---------------- */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var rnd = function(n){ return Math.floor(Math.random() * n); };
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(id){ return document.getElementById(id); }
+var app = el("app");
+
+/* ---------------- tile basics (mahjong.ts) ---------------- */
+var HONORS = ["東","南","西","北","中","發","白"];
+var NUMERALS = ["一","二","三","四","五","六","七","八","九"];
+var SUIT_NAMES = ["萬","筒","索"];
+function tileName(tile){
+  if (tile >= 27) return HONORS[tile - 27] || "?";
+  var suit = Math.floor(tile / 9);
+  return (NUMERALS[tile % 9] || "?") + (SUIT_NAMES[suit] || "");
+}
+function meldsOk(counts){
+  var i = 0;
+  while (i < 34 && (counts[i] || 0) === 0) i++;
+  if (i === 34) return true;
+  var n = counts[i] || 0;
+  if (n >= 3){
+    counts[i] = n - 3;
+    if (meldsOk(counts)){ counts[i] = n; return true; }
+    counts[i] = n;
+  }
+  if (i < 27 && i % 9 <= 6 && (counts[i + 1] || 0) > 0 && (counts[i + 2] || 0) > 0){
+    counts[i] = n - 1; counts[i + 1] = (counts[i + 1] || 0) - 1; counts[i + 2] = (counts[i + 2] || 0) - 1;
+    var ok = meldsOk(counts);
+    counts[i] = n; counts[i + 1] = (counts[i + 1] || 0) + 1; counts[i + 2] = (counts[i + 2] || 0) + 1;
+    if (ok) return true;
+  }
+  return false;
+}
+function isWinningHand(counts){
+  for (var pair = 0; pair < 34; pair++){
+    var n = counts[pair] || 0;
+    if (n >= 2){
+      counts[pair] = n - 2;
+      var ok = meldsOk(counts);
+      counts[pair] = n;
+      if (ok) return true;
+    }
+  }
+  return false;
+}
+function findWaits(counts){
+  var waits = [];
+  for (var t = 0; t < 34; t++){
+    var n = counts[t] || 0;
+    if (n >= 4) continue;
+    counts[t] = n + 1;
+    if (isWinningHand(counts)) waits.push(t);
+    counts[t] = n;
+  }
+  return waits;
+}
+function countsOfTiles(tiles){
+  var c = new Array(34).fill(0);
+  tiles.forEach(function(t){ c[t] = (c[t] || 0) + 1; });
+  return c;
+}
+/* ---------------- tenpai question generation ---------------- */
+var TIERS = [
+  { tier:1, name:"新手上路", tagline:"布冧陪你熱身，單聽兩面慢慢嚟", catIndex:0 },
+  { tier:2, name:"麻雀大俠", tagline:"Eleven 出場，字牌刻子一齊嚟", catIndex:1 },
+  { tier:3, name:"一代宗師", tagline:"花花坐鎮，多面聽加假聽陷阱", catIndex:2 },
+  { tier:4, name:"無限列車", tagline:"三貓輪流上車，玩到冇心為止", catIndex:0 }
+];
+function paramsFor(tier, level){
+  if (tier === 1) return { suitCount:3, honorMeldP:0.04, tripletP:0.15, honorPairP:0, minWaits: level<=3?1:level<=7?1:2, maxWaits: level<=3?1:2, requireHonor:false, optionCount:6 };
+  if (tier === 2) return { suitCount: level<=5?3:2, honorMeldP:0.24, tripletP:0.36, honorPairP:0.5, minWaits: level<=3?1:2, maxWaits: level<=7?2:3, requireHonor: level>=4, optionCount:8 };
+  if (tier === 3) return { suitCount: level<=4?2:1, honorMeldP:0.1, tripletP:0.24, honorPairP:0.3, minWaits: level<=7?3:4, maxWaits: level<=3?3:8, requireHonor:false, optionCount: level<=5?10:12 };
+  var boss = level % 5 === 0;
+  return { suitCount:1, honorMeldP:0.14, tripletP:0.3, honorPairP:0.4, minWaits: boss?4:3, maxWaits:9, requireHonor:false, optionCount:12 };
+}
+function genWinningCounts(p){
+  var suits = shuffle([0,1,2]).slice(0, p.suitCount);
+  function pickSuit(){ return suits[rnd(suits.length)]; }
+  for (var attempt = 0; attempt < 200; attempt++){
+    var counts = new Array(34).fill(0); var ok = true;
+    function add(tile, n){ if ((counts[tile]||0) + n > 4){ ok = false; return; } counts[tile] = (counts[tile]||0) + n; }
+    if (Math.random() < p.honorPairP) add(27 + rnd(7), 2); else add(pickSuit() * 9 + rnd(9), 2);
+    for (var m = 0; m < 4 && ok; m++){
+      if (Math.random() < p.honorMeldP) add(27 + rnd(7), 3);
+      else if (Math.random() < p.tripletP) add(pickSuit() * 9 + rnd(9), 3);
+      else { var base = pickSuit() * 9 + rnd(7); add(base,1); add(base+1,1); add(base+2,1); }
+    }
+    if (ok) return counts;
+  }
+  return null;
+}
+function buildOptions(counts, waits, optionCount){
+  var waitSet = {}; waits.forEach(function(w){ waitSet[w] = true; });
+  var scored = [];
+  for (var t = 0; t < 34; t++){
+    if (waitSet[t]) continue;
+    if ((counts[t]||0) >= 4) continue;
+    var score = Math.random() * 2;
+    waits.forEach(function(w){
+      if (t < 27 && w < 27 && Math.floor(t/9) === Math.floor(w/9)){
+        var d = Math.abs((t % 9) - (w % 9));
+        if (d === 1) score += 5; else if (d === 2) score += 3.5; else score += 1;
+      }
+      if (t >= 27 && w >= 27) score += (t < 31) === (w < 31) ? 4 : 2;
+    });
+    if ((counts[t]||0) > 0) score += 2.5;
+    if (t >= 27 && waits.some(function(w){ return w < 27; })) score += 0.5;
+    scored.push({ tile:t, score:score });
+  }
+  scored.sort(function(a,b){ return b.score - a.score; });
+  var need = Math.max(0, Math.min(optionCount, waits.length + scored.length) - waits.length);
+  var options = waits.concat(scored.slice(0, need).map(function(s){ return s.tile; }));
+  return shuffle(options);
+}
+function generateQuestion(tier, level){
+  var base = paramsFor(tier, level);
+  var windows = [ [base.minWaits, base.maxWaits], [Math.max(1, base.minWaits - 1), base.maxWaits + 1], [1, 9] ];
+  for (var wi = 0; wi < windows.length; wi++){
+    var minWaits = windows[wi][0], maxWaits = windows[wi][1];
+    for (var i = 0; i < 4000; i++){
+      var counts = genWinningCounts(base);
+      if (!counts) continue;
+      var present = [];
+      counts.forEach(function(n, t){ for (var k = 0; k < n; k++) present.push(t); });
+      var removed = present[rnd(present.length)];
+      counts[removed] = (counts[removed]||0) - 1;
+      var waits = findWaits(counts);
+      if (waits.length < minWaits || waits.length > maxWaits) continue;
+      if (base.requireHonor){
+        var hasHonor = counts.slice(27).some(function(n){ return n > 0; }) || waits.some(function(w){ return w >= 27; });
+        if (!hasHonor) continue;
+      }
+      var hand = [];
+      counts.forEach(function(n, t){ for (var k = 0; k < n; k++) hand.push(t); });
+      return { hand: hand, waits: waits, options: buildOptions(counts, waits, base.optionCount) };
+    }
+  }
+  var counts2 = new Array(34).fill(0);
+  [0,1,2,3,4,5,6,7,8,12,13,22,22].forEach(function(t){ counts2[t] = (counts2[t]||0) + 1; });
+  var waits2 = findWaits(counts2); var hand2 = [];
+  counts2.forEach(function(n, t){ for (var k = 0; k < n; k++) hand2.push(t); });
+  return { hand: hand2, waits: waits2, options: buildOptions(counts2, waits2, base.optionCount) };
+}
+var TIER_BASE = [100, 200, 350, 500];
+var WRONG_PENALTY = 30;
+function scoreFor(tier, waitCount, streak){
+  return (TIER_BASE[tier - 1] || 100) + waitCount * 30 + Math.min(streak, 10) * 20;
+}
+var GRADES = [
+  { min:16000, title:"無限列車車長", comment:"貓界聞風喪膽，三隻貓已經申請調去打鋤大弟。" },
+  { min:10000, title:"貓貓見到你都掉頭走", comment:"你一坐低，成枱貓即刻扮瞓覺，驚俾你睇穿晒啲聽牌。" },
+  { min:6000, title:"一代宗師候選人", comment:"花花都收起笑容，認真同你打過。宗師之位，爭一步。" },
+  { min:3000, title:"麻雀大俠本俠", comment:"江湖傳聞冇錯，你真係有兩下散手，貓貓開始出汗。" },
+  { min:1200, title:"街坊雀局常客", comment:"樓下雀局有你份！不過想贏貓，仲要練多幾鋪。" },
+  { min:300, title:"茶記雀友見習生", comment:"識睇兩面聽已經唔錯，飲啖奶茶，再接再厲。" },
+  { min:0, title:"啱啱學識摸牌嘅 BB", comment:"唔緊要，布冧當年都係由咬牌開始學起㗎。" }
+];
+function gradeFor(score){
+  for (var i = 0; i < GRADES.length; i++) if (score >= GRADES[i].min) return GRADES[i];
+  return GRADES[GRADES.length - 1];
+}
+var CATS = [
+  { id:"plum", name:"布冧 Plum", intro:"金影英短，傻更更，但好勝心爆棚" },
+  { id:"eleven", name:"Eleven（L）", intro:"黑白禮服貓，狡猾到出汁" },
+  { id:"fafa", name:"花花 Fafa", intro:"虎斑智將，超級聰明，唔好睇小佢" }
+];
+function catFor(tier, level){
+  if (tier === 4) return CATS[(level - 1) % 3];
+  return CATS[TIERS[tier - 1].catIndex];
+}
+var CAT_LINES = {
+  start:["嚟啦！等我睇下你有幾多斤兩！","坐低啦大俠，茶自己斟，牌自己睇。","我已經熱身完，你唔好令我失望呀。","今日我狀態大勇，你小心啲喇。"],
+  idle:["快啲啦，我等到鬚都白埋喇…","嗯？仲諗？杯茶都凍晒啦。","（敲枱）篤篤篤…你瞓著咗呀？","慢慢嚟，唔急，我有九條命等你。","睇清楚啲呀，唔好話我冇提你。","我隻眼瞇埋都知你聽邊隻啦。"],
+  correct:["唔係啩？咁都俾你睇得出！","吓？！你係咪偷睇我啲牌呀！","笑死，我啱啱先至諗住笑你…","妖，俾你蒙中咋，下一題冇咁好彩！","我…我隻心跳得好快，唔好再嚟啦！","高手！失敬失敬，飲茶飲茶。"],
+  wrong:["哈哈哈！聽邊隻都未搞清楚呀？","笑到我碌地呀，呢鋪你輸硬啦！","多謝晒，你呢個錯法好有創意。","我係貓都識啦，你…唉，飲啖茶先啦。","唔好意思，我忍唔住笑出聲。","呢題我阿嫲都識答呀大俠！"],
+  levelup:["咩話？！你竟然過到呢級？！","震驚！我要call馬…唔係，call下一隻貓！","好嘢…下一級冇咁易㗎喇，哼！","我隻下巴跌咗落地，邊個幫我執返？"],
+  heart:["吓？仲加心？天冇眼呀！","羨慕死我啦，點解我冇得加心㗎…","多一條命咋，唔好得戚呀你！","哼，加心又點，我照贏你！"],
+  gameover:["哈哈，江湖再見啦大俠，返去練功先啦！","唔好灰心，我當年都輸過俾老鼠。","今日到此為止，記得請我食罐罐。","你已經好叻啦…起碼冇瞓著。"]
+};
+var lastLine = "";
+function pickLine(mood){
+  var pool = CAT_LINES[mood];
+  var choices = pool.filter(function(l){ return l !== lastLine; });
+  var line = choices[rnd(choices.length)] || pool[0];
+  lastLine = line;
+  return line;
+}
+/* ---------------- HK table engine (hk.ts) ---------------- */
+var TABLE_TIERS = [
+  { tier:1, name:"新手上路", tagline:"0 番起糊，雞糊都食得，貓貓慢慢打", minFan:0, aiSkill:0.45 },
+  { tier:2, name:"麻雀大俠", tagline:"1 番起糊，要有啲番先食得", minFan:1, aiSkill:0.7 },
+  { tier:3, name:"一代宗師", tagline:"3 番起糊，正式香港枱規矩", minFan:3, aiSkill:0.88 },
+  { tier:4, name:"無限列車", tagline:"3 番起糊，三貓出盡全力，連打唔停", minFan:3, aiSkill:1 }
+];
+var WIND_NAMES = ["東","南","西","北"];
+function sortTiles(tiles){ return tiles.slice().sort(function(a,b){ return a - b; }); }
+function newWall(){
+  var wall = [];
+  for (var t = 0; t < 34; t++) for (var k = 0; k < 4; k++) wall.push(t);
+  return shuffle(wall);
+}
+function shantenSearch(counts, melds, taatsu, pair, openMelds){
+  var i = 0;
+  while (i < 34 && (counts[i]||0) === 0) i++;
+  if (i === 34){
+    var m = melds + openMelds; var t2 = taatsu;
+    if (m + t2 > 4) t2 = 4 - m;
+    return 8 - 2 * m - t2 - pair;
+  }
+  var n = counts[i] || 0; var best = 8;
+  function take(tiles, fn){
+    tiles.forEach(function(pr){ counts[pr[0]] = (counts[pr[0]]||0) - pr[1]; });
+    var v = fn();
+    tiles.forEach(function(pr){ counts[pr[0]] = (counts[pr[0]]||0) + pr[1]; });
+    if (v < best) best = v;
+  }
+  if (n >= 3) take([[i,3]], function(){ return shantenSearch(counts, melds+1, taatsu, pair, openMelds); });
+  if (i < 27 && i % 9 <= 6 && (counts[i+1]||0) > 0 && (counts[i+2]||0) > 0)
+    take([[i,1],[i+1,1],[i+2,1]], function(){ return shantenSearch(counts, melds+1, taatsu, pair, openMelds); });
+  if (n >= 2){
+    if (pair === 0) take([[i,2]], function(){ return shantenSearch(counts, melds, taatsu, 1, openMelds); });
+    take([[i,2]], function(){ return shantenSearch(counts, melds, taatsu+1, pair, openMelds); });
+  }
+  if (i < 27 && i % 9 <= 7 && (counts[i+1]||0) > 0)
+    take([[i,1],[i+1,1]], function(){ return shantenSearch(counts, melds, taatsu+1, pair, openMelds); });
+  if (i < 27 && i % 9 <= 6 && (counts[i+2]||0) > 0)
+    take([[i,1],[i+2,1]], function(){ return shantenSearch(counts, melds, taatsu+1, pair, openMelds); });
+  take([[i,1]], function(){ return shantenSearch(counts, melds, taatsu, pair, openMelds); });
+  return best;
+}
+function shanten(hand, openMelds){ return shantenSearch(countsOfTiles(hand), 0, 0, 0, openMelds); }
+function isWinningTiles(hand){ return isWinningHand(countsOfTiles(hand)); }
+function waitsFor(hand, seen){
+  var counts = countsOfTiles(hand); var waits = [];
+  for (var t = 0; t < 34; t++){
+    if ((seen[t]||0) >= 4) continue;
+    counts[t] = (counts[t]||0) + 1;
+    if (isWinningHand(counts)) waits.push(t);
+    counts[t] = (counts[t]||0) - 1;
+  }
+  return waits;
+}
+function decomposeRec(counts, melds, out){
+  var i = 0;
+  while (i < 34 && (counts[i]||0) === 0) i++;
+  if (i === 34){ out.push(melds.slice()); return; }
+  var n = counts[i] || 0;
+  if (n >= 3){
+    counts[i] = n - 3; melds.push({ kind:"triplet", tile:i });
+    decomposeRec(counts, melds, out); melds.pop(); counts[i] = n;
+  }
+  if (i < 27 && i % 9 <= 6 && (counts[i+1]||0) > 0 && (counts[i+2]||0) > 0){
+    counts[i] = n - 1; counts[i+1] = (counts[i+1]||0) - 1; counts[i+2] = (counts[i+2]||0) - 1;
+    melds.push({ kind:"sequence", tile:i });
+    decomposeRec(counts, melds, out); melds.pop();
+    counts[i] = n; counts[i+1] = (counts[i+1]||0) + 1; counts[i+2] = (counts[i+2]||0) + 1;
+  }
+}
+function decompositions(hand){
+  var counts = countsOfTiles(hand); var result = [];
+  for (var pair = 0; pair < 34; pair++){
+    if ((counts[pair]||0) < 2) continue;
+    counts[pair] = (counts[pair]||0) - 2;
+    var meldSets = [];
+    decomposeRec(counts, [], meldSets);
+    meldSets.forEach(function(melds){ result.push({ pair: pair, melds: melds }); });
+    counts[pair] = (counts[pair]||0) + 2;
+  }
+  return result;
+}
+var DRAGONS = [31,32,33], WINDS_T = [27,28,29,30];
+function fanForDecomposition(decomp, openMelds, hand, ctx){
+  var lines = [];
+  var tripletTiles = decomp.melds.filter(function(m){ return m.kind === "triplet"; }).map(function(m){ return m.tile; })
+    .concat(openMelds.filter(function(m){ return m.kind !== "chi"; }).map(function(m){ return m.tiles[0]; }));
+  var allSequences = decomp.melds.every(function(m){ return m.kind === "sequence"; }) && openMelds.every(function(m){ return m.kind === "chi"; });
+  var allTriplets = decomp.melds.every(function(m){ return m.kind === "triplet"; }) && openMelds.every(function(m){ return m.kind !== "chi"; });
+  var allTiles = hand.concat(openMelds.reduce(function(a,m){ return a.concat(m.tiles); }, []));
+  var suitSet = {};
+  allTiles.filter(function(t){ return t < 27; }).forEach(function(t){ suitSet[Math.floor(t/9)] = true; });
+  var suits = Object.keys(suitSet);
+  var hasHonors = allTiles.some(function(t){ return t >= 27; });
+  var dragonTriplets = DRAGONS.filter(function(d){ return tripletTiles.indexOf(d) >= 0; });
+  var windTriplets = WINDS_T.filter(function(w){ return tripletTiles.indexOf(w) >= 0; });
+  if (dragonTriplets.length === 3) lines.push({ name:"大三元", fan:8 });
+  else if (dragonTriplets.length === 2 && DRAGONS.indexOf(decomp.pair) >= 0) lines.push({ name:"小三元", fan:5 });
+  else dragonTriplets.forEach(function(d){ lines.push({ name: tileName(d) + "刻子", fan:1 }); });
+  if (windTriplets.length === 4) lines.push({ name:"大四喜", fan:13 });
+  else if (windTriplets.length === 3 && WINDS_T.indexOf(decomp.pair) >= 0) lines.push({ name:"小四喜", fan:6 });
+  else windTriplets.forEach(function(w){
+    if (w === 27 + ctx.seatWind) lines.push({ name:"門風刻子", fan:1 });
+    if (w === 27 + ctx.roundWind) lines.push({ name:"圈風刻子", fan:1 });
+  });
+  if (suits.length === 0 && hasHonors) lines.push({ name:"字一色", fan:10 });
+  else if (suits.length === 1 && !hasHonors) lines.push({ name:"清一色", fan:7 });
+  else if (suits.length === 1 && hasHonors) lines.push({ name:"混一色", fan:3 });
+  if (allTriplets) lines.push({ name:"對對糊", fan:3 });
+  var pairIsValue = DRAGONS.indexOf(decomp.pair) >= 0 || decomp.pair === 27 + ctx.seatWind || decomp.pair === 27 + ctx.roundWind;
+  if (allSequences && !pairIsValue) lines.push({ name:"平糊", fan:1 });
+  var concealed = openMelds.every(function(m){ return m.kind === "concealedKong"; });
+  if (concealed && !ctx.selfDraw) lines.push({ name:"門前清", fan:1 });
+  if (ctx.selfDraw) lines.push({ name:"自摸", fan:1 });
+  if (ctx.kongReplacement) lines.push({ name:"槓上花", fan:1 });
+  if (ctx.lastTile) lines.push({ name: ctx.selfDraw ? "海底撈月" : "河底撈魚", fan:1 });
+  var fan = Math.min(13, lines.reduce(function(s,l){ return s + l.fan; }, 0));
+  return { fan: fan, lines: lines };
+}
+function calculateFan(hand, openMelds, ctx){
+  var decomps = decompositions(hand);
+  if (decomps.length === 0) return null;
+  var best = null;
+  decomps.forEach(function(d){
+    var r = fanForDecomposition(d, openMelds, hand, ctx);
+    if (!best || r.fan > best.fan) best = r;
+  });
+  if (best && best.fan === 0) return { fan:0, lines:[{ name:"雞糊", fan:0 }] };
+  return best;
+}
+function claimOptions(player, tile, isUpper, ctx){
+  var counts = countsOfTiles(player.hand);
+  var held = counts[tile] || 0;
+  var canWin = calculateFan(sortTiles(player.hand.concat([tile])), player.melds, { seatWind:ctx.seatWind, roundWind:ctx.roundWind, selfDraw:false, kongReplacement:false, lastTile:ctx.lastTile });
+  var chiOptions = [];
+  if (isUpper && tile < 27){
+    var rank = tile % 9;
+    var combos = [[tile-2,tile-1],[tile-1,tile+1],[tile+1,tile+2]];
+    var validRanks = [[rank-2,rank-1],[rank-1,rank+1],[rank+1,rank+2]];
+    combos.forEach(function(combo, idx){
+      var ranks = validRanks[idx];
+      if (ranks[0] < 0 || ranks[1] > 8) return;
+      if ((counts[combo[0]]||0) > 0 && (counts[combo[1]]||0) > 0) chiOptions.push(combo.slice());
+    });
+  }
+  return { canWin: canWin, canPong: held >= 2, canKong: held >= 3, chiOptions: chiOptions };
+}
+function selfKongOptions(player){
+  var counts = countsOfTiles(player.hand); var concealed = [], added = [];
+  for (var t = 0; t < 34; t++) if ((counts[t]||0) === 4) concealed.push(t);
+  player.melds.forEach(function(m){
+    if (m.kind === "pong"){ var t = m.tiles[0]; if ((counts[t]||0) >= 1) added.push(t); }
+  });
+  return { concealed: concealed, added: added };
+}
+function seenCounts(players, seat){
+  var counts = new Array(34).fill(0);
+  players.forEach(function(p, i){
+    if (i === seat) p.hand.forEach(function(t){ counts[t] = (counts[t]||0) + 1; });
+    p.melds.forEach(function(m){
+      if (i !== seat && m.kind === "concealedKong") return;
+      m.tiles.forEach(function(t){ counts[t] = (counts[t]||0) + 1; });
+    });
+    p.discards.forEach(function(t){ counts[t] = (counts[t]||0) + 1; });
+  });
+  return counts;
+}
+function ukeire(hand, openMelds, seen){
+  var base = shanten(hand, openMelds); var total = 0;
+  var counts = countsOfTiles(hand);
+  for (var t = 0; t < 34; t++){
+    var remaining = 4 - (seen[t]||0);
+    if (remaining <= 0) continue;
+    if ((counts[t]||0) >= 4) continue;
+    if (shanten(hand.concat([t]), openMelds) < base) total += remaining;
+  }
+  return total;
+}
+function tileUsefulness(tile, counts, seatWind, roundWind){
+  var held = counts[tile] || 0;
+  var score = (held - 1) * 3;
+  if (tile >= 27){
+    if (tile >= 31) score += 2.2;
+    if (tile === 27 + seatWind || tile === 27 + roundWind) score += 2.2;
+    return score;
+  }
+  var rank = tile % 9;
+  function near(d){ var r = rank + d; return (r >= 0 && r <= 8) ? (counts[tile + d]||0) : 0; }
+  score += near(-1) * 2 + near(1) * 2 + near(-2) * 1.2 + near(2) * 1.2;
+  if (rank === 0 || rank === 8) score -= 0.8;
+  if (rank >= 2 && rank <= 6) score += 0.4;
+  return score;
+}
+function chooseDiscard(player, seen, seatWind, roundWind, skill, dangerTiles){
+  var hand = player.hand; var openMelds = player.melds.length;
+  var counts = countsOfTiles(hand);
+  var distinct = []; hand.forEach(function(t){ if (distinct.indexOf(t) < 0) distinct.push(t); });
+  var scored = distinct.map(function(tile){
+    var rest = hand.slice(); rest.splice(rest.indexOf(tile), 1);
+    return { tile: tile, rest: rest, sh: shanten(rest, openMelds) };
+  });
+  var bestShanten = Math.min.apply(null, scored.map(function(s){ return s.sh; }));
+  var candidates = scored.filter(function(s){ return s.sh <= bestShanten + (skill < 0.6 ? 1 : 0); });
+  var ranked = candidates.map(function(s){
+    return { tile: s.tile, shantenAfter: s.sh, uke: s.sh === bestShanten ? ukeire(s.rest, openMelds, seen) : 0, keep: tileUsefulness(s.tile, counts, seatWind, roundWind), safe: dangerTiles[tileKey(s.tile)] ? 1 : 0 };
+  }).sort(function(a,b){
+    if (a.shantenAfter !== b.shantenAfter) return a.shantenAfter - b.shantenAfter;
+    if (skill >= 0.85 && dangerSize(dangerTiles) > 0 && a.safe !== b.safe) return b.safe - a.safe;
+    if (a.uke !== b.uke) return b.uke - a.uke;
+    return a.keep - b.keep;
+  });
+  function tileKey(t){ return t; }
+  function dangerSize(d){ var n = 0; for (var k in d) n++; return n; }
+  if (ranked.length === 0) return { tile: hand[0], shantenAfter: bestShanten };
+  if (Math.random() > skill && ranked.length > 1){
+    var pick = ranked[rnd(Math.min(ranked.length, 4))] || ranked[0];
+    return { tile: pick.tile, shantenAfter: pick.shantenAfter };
+  }
+  return { tile: ranked[0].tile, shantenAfter: ranked[0].shantenAfter };
+}
+function dangerSetOf(tiles){ var s = {}; tiles.forEach(function(t){ s[t] = true; }); return s; }
+function aiWantsClaim(player, tile, kind, chiTiles, seatWind, roundWind, skill){
+  var openMelds = player.melds.length;
+  var before = shanten(player.hand, openMelds);
+  var rest = player.hand.slice();
+  function remove(t){ var idx = rest.indexOf(t); if (idx >= 0) rest.splice(idx, 1); }
+  if (kind === "chi" && chiTiles) chiTiles.forEach(remove);
+  else { remove(tile); remove(tile); if (kind === "kong") remove(tile); }
+  var after = 8; var seenRest = {};
+  rest.forEach(function(t){ if (seenRest[t]) return; seenRest[t] = true; var r2 = rest.slice(); r2.splice(r2.indexOf(t), 1); after = Math.min(after, shanten(r2, openMelds + 1)); });
+  if (kind === "kong") return true;
+  var isValueTile = tile >= 31 || tile === 27 + seatWind || tile === 27 + roundWind;
+  if (kind === "pong" && isValueTile) return Math.random() < 0.95;
+  if (after < before) return Math.random() < 0.55 + skill * 0.45;
+  if (after === before && kind === "pong" && before <= 1) return Math.random() < skill * 0.6;
+  return false;
+}
+/* ---------------- tile faces (SVG, ported from TileFace.tsx) ---------------- */
+var KAI = "'Kaiti TC','STKaiti','DFKai-SB','KaiTi','Songti TC','PMingLiU',serif";
+var NAVY = "#274b73", GREEN_C = "#2e7d4f", RED_C = "#b5342c", TEAL_C = "#2c5f73";
+var PIN_LAYOUTS = {
+  2:{ r:11, dots:[[30,23,NAVY],[30,57,GREEN_C]] },
+  3:{ r:10, dots:[[19,19,NAVY],[30,40,RED_C],[41,61,GREEN_C]] },
+  4:{ r:9.5, dots:[[20,24,GREEN_C],[40,24,NAVY],[20,56,NAVY],[40,56,GREEN_C]] },
+  5:{ r:9.5, dots:[[20,23,GREEN_C],[40,23,NAVY],[30,40,RED_C],[20,57,NAVY],[40,57,GREEN_C]] },
+  6:{ r:8.5, dots:[[20,17,GREEN_C],[40,17,GREEN_C],[20,42,RED_C],[40,42,RED_C],[20,63,RED_C],[40,63,RED_C]] },
+  7:{ r:8, dots:[[16,15,GREEN_C],[30,21,GREEN_C],[44,27,GREEN_C],[20,48,RED_C],[40,48,RED_C],[20,67,RED_C],[40,67,RED_C]] },
+  8:{ r:7.5, dots:[14,32,50,68].reduce(function(a,y){ return a.concat([[20,y,NAVY],[40,y,NAVY]]); }, []) },
+  9:{ r:7, dots:[[19,NAVY],[40,RED_C],[61,GREEN_C]].reduce(function(a,pr){ return a.concat([16,30,44].map(function(x){ return [x, pr[0], pr[1]]; })); }, []) }
+};
+function pinDot(x, y, r, c){
+  return '<g><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fdfaf0" stroke="'+c+'" stroke-width="'+(r*0.42)+'"/>'
+    + '<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.52)+'" fill="none" stroke="'+c+'" stroke-width="'+(r*0.2)+'"/>'
+    + '<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.2)+'" fill="'+c+'"/></g>';
+}
+function pinOne(){
+  var s = '<g><circle cx="30" cy="40" r="22.5" fill="#fdfaf0" stroke="'+TEAL_C+'" stroke-width="2"/>'
+    + '<circle cx="30" cy="40" r="20.5" fill="none" stroke="'+GREEN_C+'" stroke-width="1.1"/>';
+  for (var i = 0; i < 16; i++){
+    var a = (i / 16) * Math.PI * 2;
+    s += '<circle cx="'+(30 + Math.cos(a) * 16.5).toFixed(1)+'" cy="'+(40 + Math.sin(a) * 16.5).toFixed(1)+'" r="3.1" fill="none" stroke="'+GREEN_C+'" stroke-width="1.3"/>';
+  }
+  s += '<circle cx="30" cy="40" r="12.5" fill="none" stroke="'+GREEN_C+'" stroke-width="1.6"/>'
+    + '<circle cx="30" cy="40" r="10.5" fill="none" stroke="'+NAVY+'" stroke-width="1.1"/>'
+    + '<circle cx="30" cy="40" r="8.2" fill="'+RED_C+'"/>'
+    + '<path d="M30 32.5 V47.5 M22.5 40 H37.5" stroke="#fdf3d8" stroke-width="1.7"/>'
+    + '<circle cx="30" cy="40" r="1.8" fill="#fdf3d8"/></g>';
+  return s;
+}
+var BAMBOO_LAYOUTS = {
+  2:[[30,22,GREEN_C,27,10],[30,58,RED_C,27,10]],
+  3:[[30,20,GREEN_C,25,9.5],[19,56,GREEN_C,25,9.5],[41,56,GREEN_C,25,9.5]],
+  4:[[20,24,GREEN_C,25,9.5],[40,24,GREEN_C,25,9.5],[20,56,GREEN_C,25,9.5],[40,56,GREEN_C,25,9.5]],
+  5:[[19,22,GREEN_C,22,9],[41,22,GREEN_C,22,9],[30,40,RED_C,22,9],[19,58,GREEN_C,22,9],[41,58,GREEN_C,22,9]],
+  6:[17,40,63].reduce(function(a,y){ return a.concat([[20,y,GREEN_C,19,9],[40,y,GREEN_C,19,9]]); }, []),
+  7:[[30,14,RED_C,17,8.5]].concat([38,62].reduce(function(a,y){ return a.concat([[16,y,GREEN_C,19,8],[30,y,NAVY,19,8],[44,y,GREEN_C,19,8]]); }, [])),
+  8:[14,32,50,68].reduce(function(a,y){ return a.concat([[20,y,GREEN_C,15.5,8.5],[40,y,GREEN_C,15.5,8.5]]); }, []),
+  9:[17,40,63].reduce(function(a,y){ return a.concat([[16,y,GREEN_C,18,7.5],[30,y,RED_C,18,7.5],[44,y,GREEN_C,18,7.5]]); }, [])
+};
+function bamboo(x, y, c, h, w){
+  var top = y - h / 2;
+  var pale = c === RED_C ? "#fbeeee" : c === NAVY ? "#e9eff6" : "#ecf5ec";
+  return '<g><rect x="'+(x - w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+pale+'" stroke="'+c+'" stroke-width="1.9"/>'
+    + '<path d="M'+(x - w/2 + 0.8)+' '+(y - h/6)+' Q'+x+' '+(y - h/6 + 2.2)+' '+(x + w/2 - 0.8)+' '+(y - h/6)+'" fill="none" stroke="'+c+'" stroke-width="1.5"/>'
+    + '<path d="M'+(x - w/2 + 0.8)+' '+(y + h/6)+' Q'+x+' '+(y + h/6 + 2.2)+' '+(x + w/2 - 0.8)+' '+(y + h/6)+'" fill="none" stroke="'+c+'" stroke-width="1.5"/>'
+    + '<line x1="'+x+'" y1="'+(top + 2.5)+'" x2="'+x+'" y2="'+(top + h - 2.5)+'" stroke="'+c+'" stroke-width="1" opacity="0.55"/></g>';
+}
+function birdOne(){
+  return '<g>'
+    + '<path d="M44 8 Q50 16 47 26 M47 14 Q54 12 56 6 M46 20 Q53 22 55 17" fill="none" stroke="'+GREEN_C+'" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<path d="M14 62 Q8 68 10 75 M13 66 Q6 64 4 58" fill="none" stroke="'+GREEN_C+'" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<path d="M36 50 Q50 62 54 77 Q45 66 33 57 Z" fill="'+RED_C+'"/>'
+    + '<path d="M33 53 Q42 66 43 77 Q36 66 29 58 Z" fill="'+GREEN_C+'"/>'
+    + '<path d="M21 28 Q38 24 45 38 Q47 52 35 59 Q22 62 17 50 Q14 36 21 28 Z" fill="'+NAVY+'"/>'
+    + '<ellipse cx="28" cy="49" rx="8" ry="10" fill="#fdfaf0" transform="rotate(-14 28 49)"/>'
+    + '<path d="M27 34 Q42 32 44 44 Q36 52 27 48 Q22 41 27 34 Z" fill="#3d6ea5"/>'
+    + '<path d="M29 39 Q37 38 41 43 M28 44 Q35 44 39 47" fill="none" stroke="#cfe0ef" stroke-width="1.4" stroke-linecap="round"/>'
+    + '<circle cx="21" cy="24" r="8.5" fill="#fdfaf0" stroke="'+NAVY+'" stroke-width="1.8"/>'
+    + '<path d="M17 17 Q12 8 5 8 Q11 13 13 19 Z" fill="'+RED_C+'"/>'
+    + '<path d="M21 16 Q20 6 13 3 Q18 10 18 17 Z" fill="'+RED_C+'"/>'
+    + '<circle cx="19" cy="23" r="1.9" fill="#1c2b3a"/>'
+    + '<path d="M13.5 25 L6 28 L13.5 30 Z" fill="'+RED_C+'"/>'
+    + '<path d="M24 31 Q28 34 27 38" fill="none" stroke="'+RED_C+'" stroke-width="1.6"/>'
+    + '<path d="M25 60 L23 67 M31 59 L31 66 M18 67 Q26 64 34 67" fill="none" stroke="'+GREEN_C+'" stroke-width="1.8" stroke-linecap="round"/>'
+    + '</g>';
+}
+function tileFaceSVG(tile, dimmed){
+  var inner = "";
+  if (tile >= 27){
+    if (tile === 33){
+      inner = '<g fill="none" stroke="'+NAVY+'"><rect x="15" y="13" width="30" height="54" rx="3" stroke-width="2.6"/><rect x="19.5" y="17.5" width="21" height="45" rx="2" stroke-width="1.2"/></g>';
+    } else {
+      var ch = HONORS[tile - 27];
+      var color = tile === 31 ? RED_C : tile === 32 ? GREEN_C : NAVY;
+      inner = '<text x="30" y="42" text-anchor="middle" dominant-baseline="central" font-size="43" font-weight="700" fill="'+color+'" font-family="'+KAI+'">'+ch+'</text>';
+    }
+  } else {
+    var suit = Math.floor(tile / 9), rank = (tile % 9) + 1;
+    if (suit === 0){
+      inner = '<g font-family="'+KAI+'" font-weight="700" text-anchor="middle"><text x="30" y="25" font-size="26" fill="'+NAVY+'" dominant-baseline="central">'+NUMERALS[rank-1]+'</text><text x="30" y="58" font-size="31" fill="'+RED_C+'" dominant-baseline="central">萬</text></g>';
+    } else if (suit === 1){
+      if (rank === 1) inner = pinOne();
+      else { var lay = PIN_LAYOUTS[rank]; inner = "<g>" + lay.dots.map(function(d){ return pinDot(d[0], d[1], lay.r, d[2]); }).join("") + "</g>"; }
+    } else {
+      if (rank === 1) inner = birdOne();
+      else inner = "<g>" + (BAMBOO_LAYOUTS[rank] || []).map(function(s){ return bamboo(s[0], s[1], s[2], s[3], s[4]); }).join("") + "</g>";
+    }
+  }
+  return '<svg viewBox="0 0 60 80" role="img" aria-label="'+esc(tileName(tile))+'"'+(dimmed ? ' style="opacity:.4"' : '')+'><rect x="3" y="3" width="54" height="74" rx="6" fill="none" stroke="'+TEAL_C+'" stroke-width="1.7"/>' + inner + '</svg>';
+}
+function tileDiv(tile, cls, style){
+  return '<div class="tile '+(cls||"")+'"'+(style ? ' style="'+style+'"' : '')+'>' + tileFaceSVG(tile) + '</div>';
+}
+
+/* ---------------- cat faces (SVG, ported from CatFace.tsx) ---------------- */
+var CAT_PALETTES = {
+  plum:  { fur:"#f6dcb2", shade:"#e3b978", muzzle:"#fff7e6", earInner:"#f9a8b8", eye:"#0e7490", nose:"#e26d7d", headRx:84, stripes:false, blaze:false },
+  eleven:{ fur:"#34343c", shade:"#1f1f24", muzzle:"#ffffff", earInner:"#8a8a96", eye:"#a3c614", nose:"#e26d7d", headRx:76, stripes:false, blaze:true },
+  fafa:  { fur:"#c49a6c", shade:"#9a7448", muzzle:"#f3e2c7", earInner:"#e8a2a2", eye:"#16a34a", nose:"#c2514f", headRx:74, stripes:true, blaze:false }
+};
+function catEyes(mood, p){
+  var lx = 78, rx = 142, y = 92, s = "";
+  if (mood === "wrong" || mood === "gameover"){
+    return '<g fill="none" stroke="#1c1917" stroke-width="5" stroke-linecap="round"><path d="M'+(lx-14)+' '+(y+4)+' Q'+lx+' '+(y-14)+' '+(lx+14)+' '+(y+4)+'"/><path d="M'+(rx-14)+' '+(y+4)+' Q'+rx+' '+(y-14)+' '+(rx+14)+' '+(y+4)+'"/></g>';
+  }
+  if (mood === "correct" || mood === "levelup"){
+    [lx, rx].forEach(function(cx){ s += '<g><circle cx="'+cx+'" cy="'+y+'" r="16" fill="#fff" stroke="#1c1917" stroke-width="3"/><circle cx="'+cx+'" cy="'+(y+2)+'" r="4" fill="#1c1917"/></g>'; });
+    s += '<g fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"><path d="M'+(lx-15)+' '+(y-26)+' Q'+lx+' '+(y-36)+' '+(lx+15)+' '+(y-26)+'"/><path d="M'+(rx-15)+' '+(y-26)+' Q'+rx+' '+(y-36)+' '+(rx+15)+' '+(y-26)+'"/></g>';
+    return s;
+  }
+  if (mood === "idle" || mood === "heart"){
+    var dx = mood === "idle" ? 7 : -8;
+    [lx, rx].forEach(function(cx){
+      s += '<g><ellipse cx="'+cx+'" cy="'+y+'" rx="15" ry="13" fill="#fff" stroke="#1c1917" stroke-width="3"/><circle cx="'+(cx+dx)+'" cy="'+(y+2)+'" r="7.5" fill="'+p.eye+'"/><circle cx="'+(cx+dx)+'" cy="'+(y+2)+'" r="3.4" fill="#1c1917"/><path d="M'+(cx-16)+' '+(y-6)+' Q'+cx+' '+(y-16)+' '+(cx+16)+' '+(y-6)+' L'+(cx+16)+' '+(y-18)+' L'+(cx-16)+' '+(y-18)+' Z" fill="'+p.fur+'"/><path d="M'+(cx-16)+' '+(y-6)+' Q'+cx+' '+(y-16)+' '+(cx+16)+' '+(y-6)+'" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/></g>';
+    });
+    s += '<path d="M'+(lx-14)+' '+(y-30)+' Q'+lx+' '+(y-38)+' '+(lx+14)+' '+(y-32)+'" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>';
+    return s;
+  }
+  [lx, rx].forEach(function(cx){
+    s += '<g><ellipse cx="'+cx+'" cy="'+y+'" rx="15" ry="16" fill="#fff" stroke="#1c1917" stroke-width="3"/><circle cx="'+cx+'" cy="'+(y+1)+'" r="9" fill="'+p.eye+'"/><circle cx="'+cx+'" cy="'+(y+1)+'" r="4.4" fill="#1c1917"/><circle cx="'+(cx-3)+'" cy="'+(y-3)+'" r="2.4" fill="#fff"/></g>';
+  });
+  return s;
+}
+function catMouth(mood){
+  var cx = 110, y = 128;
+  switch (mood){
+    case "correct": return '<ellipse cx="'+cx+'" cy="'+(y+4)+'" rx="9" ry="12" fill="#7f1d1d" stroke="#1c1917" stroke-width="3"/>';
+    case "levelup": return '<g><ellipse cx="'+cx+'" cy="'+(y+8)+'" rx="17" ry="20" fill="#7f1d1d" stroke="#1c1917" stroke-width="3"/><ellipse cx="'+cx+'" cy="'+(y+19)+'" rx="10" ry="7" fill="#f472b6"/></g>';
+    case "wrong": return '<g><path d="M'+(cx-30)+' '+(y-6)+' Q'+cx+' '+(y+40)+' '+(cx+30)+' '+(y-6)+' Q'+cx+' '+(y+4)+' '+(cx-30)+' '+(y-6)+' Z" fill="#7f1d1d" stroke="#1c1917" stroke-width="3"/><path d="M'+(cx-24)+' '+(y-4)+' Q'+cx+' '+(y+5)+' '+(cx+24)+' '+(y-4)+' L'+(cx+20)+' '+(y+4)+' Q'+cx+' '+(y+11)+' '+(cx-20)+' '+(y+4)+' Z" fill="#fff"/><ellipse cx="'+cx+'" cy="'+(y+16)+'" rx="13" ry="7" fill="#f472b6"/></g>';
+    case "idle": return '<path d="M'+(cx-12)+' '+(y+6)+' Q'+cx+' '+y+' '+(cx+14)+' '+(y+5)+'" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>';
+    case "heart": return '<path d="M'+(cx-14)+' '+(y+4)+' Q'+(cx-7)+' '+(y-3)+' '+cx+' '+(y+4)+' Q'+(cx+7)+' '+(y+11)+' '+(cx+14)+' '+(y+4)+'" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>';
+    case "gameover": return '<g><path d="M'+(cx-22)+' '+(y-2)+' Q'+(cx+4)+' '+(y+16)+' '+(cx+26)+' '+(y-6)+'" fill="none" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/><path d="M'+(cx+14)+' '+(y+6)+' L'+(cx+19)+' '+(y+6)+' L'+(cx+16)+' '+(y+15)+' Z" fill="#fff" stroke="#1c1917" stroke-width="1.6"/></g>';
+    default: return '<g><path d="M'+(cx-24)+' '+(y-4)+' Q'+cx+' '+(y+26)+' '+(cx+24)+' '+(y-4)+' Q'+cx+' '+(y+6)+' '+(cx-24)+' '+(y-4)+' Z" fill="#7f1d1d" stroke="#1c1917" stroke-width="3"/><path d="M'+(cx-19)+' '+(y-2)+' Q'+cx+' '+(y+6)+' '+(cx+19)+' '+(y-2)+' L'+(cx+15)+' '+(y+4)+' Q'+cx+' '+(y+10)+' '+(cx-15)+' '+(y+4)+' Z" fill="#fff"/></g>';
+  }
+}
+function catPaw(cx, cy, p){
+  return '<g><ellipse cx="'+cx+'" cy="'+cy+'" rx="17" ry="14" fill="'+p.fur+'" stroke="'+p.shade+'" stroke-width="3"/><path d="M'+(cx-6)+' '+(cy-10)+' L'+(cx-6)+' '+(cy-2)+' M'+(cx+5)+' '+(cy-11)+' L'+(cx+5)+' '+(cy-3)+'" stroke="'+p.shade+'" stroke-width="2.6" stroke-linecap="round"/></g>';
+}
+function catExtras(mood, p){
+  switch (mood){
+    case "idle": return '<g>' + catPaw(196,138,p) + '<g stroke="#fbbf24" stroke-width="4" stroke-linecap="round"><path d="M196 108 L196 96"/><path d="M178 114 L170 104"/><path d="M212 114 L218 104"/></g>' + catPaw(24,150,p) + '</g>';
+    case "correct": return '<g>' + catPaw(30,116,p) + catPaw(190,116,p) + '<g fill="#38bdf8"><path d="M24 52 Q16 66 24 72 Q32 66 24 52 Z"/><path d="M198 44 Q190 58 198 64 Q206 58 198 44 Z"/><path d="M206 78 Q200 88 206 92 Q212 88 206 78 Z"/></g></g>';
+    case "wrong": return '<g>' + catPaw(110,168,p) + '<g fill="#38bdf8"><path d="M40 84 Q32 98 40 104 Q48 98 40 84 Z"/><path d="M182 84 Q174 98 182 104 Q190 98 182 84 Z"/></g><g stroke="#fbbf24" stroke-width="4" stroke-linecap="round"><path d="M18 130 L6 124"/><path d="M202 130 L214 124"/></g></g>';
+    case "levelup": return '<g>' + catPaw(18,84,p) + catPaw(202,84,p) + '<g fill="#fbbf24"><path d="M30 30 l3.5 8 8.5 1 -6.2 5.8 1.6 8.4 -7.4-4.2 -7.4 4.2 1.6-8.4 -6.2-5.8 8.5-1 Z"/><path d="M188 22 l3 7 7.5.9 -5.5 5.1 1.4 7.4 -6.4-3.7 -6.4 3.7 1.4-7.4 -5.5-5.1 7.5-.9 Z"/><path d="M110 8 l2.6 6 6.4.8 -4.7 4.4 1.2 6.3 -5.5-3.2 -5.5 3.2 1.2-6.3 -4.7-4.4 6.4-.8 Z"/></g></g>';
+    case "heart": return '<g>' + catPaw(198,128,p) + catPaw(24,150,p) + '<path d="M196 62 c-3-8-18-8-18 3 0 8 10 12 18 20 8-8 18-12 18-20 0-11-15-11-18-3 Z" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/></g>';
+    case "gameover": return '<g>' + catPaw(198,76,p) + '<g fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"><path d="M216 52 Q224 66 218 82"/><path d="M206 40 Q220 58 212 84"/></g>' + catPaw(24,150,p) + '</g>';
+    default: return '<g>' + catPaw(52,164,p) + catPaw(168,164,p) + '</g>';
+  }
+}
+function catFaceSVG(cat, mood){
+  var p = CAT_PALETTES[cat.id];
+  var earsBack = mood === "correct" || mood === "levelup";
+  var s = '<svg viewBox="0 0 220 185" style="display:block;width:100%;height:100%" role="img" aria-label="'+esc(cat.name)+'">';
+  s += '<g><path d="'+(earsBack ? "M52 58 L22 44 L44 88 Z" : "M48 62 L40 14 L92 40 Z")+'" fill="'+p.fur+'" stroke="'+p.shade+'" stroke-width="3" stroke-linejoin="round"/>'
+     + '<path d="'+(earsBack ? "M168 58 L198 44 L176 88 Z" : "M172 62 L180 14 L128 40 Z")+'" fill="'+p.fur+'" stroke="'+p.shade+'" stroke-width="3" stroke-linejoin="round"/>';
+  if (!earsBack) s += '<path d="M54 52 L49 28 L76 42 Z" fill="'+p.earInner+'"/><path d="M166 52 L171 28 L144 42 Z" fill="'+p.earInner+'"/>';
+  s += '</g>';
+  s += '<ellipse cx="110" cy="100" rx="'+p.headRx+'" ry="64" fill="'+p.fur+'" stroke="'+p.shade+'" stroke-width="3"/>';
+  if (p.stripes) s += '<g stroke="'+p.shade+'" stroke-width="5" stroke-linecap="round"><path d="M88 44 L90 60"/><path d="M110 40 L110 58"/><path d="M132 44 L130 60"/><path d="M40 92 L56 96"/><path d="M180 92 L164 96"/></g>';
+  if (p.blaze) s += '<path d="M110 44 Q124 84 122 108 L98 108 Q96 84 110 44 Z" fill="'+p.muzzle+'" opacity="0.95"/>';
+  s += '<ellipse cx="110" cy="126" rx="40" ry="30" fill="'+p.muzzle+'"/>';
+  s += '<ellipse cx="52" cy="122" rx="11" ry="7" fill="#f9a8b8" opacity="0.65"/><ellipse cx="168" cy="122" rx="11" ry="7" fill="#f9a8b8" opacity="0.65"/>';
+  s += catEyes(mood, p);
+  s += '<path d="M102 114 Q110 110 118 114 Q114 122 110 122 Q106 122 102 114 Z" fill="'+p.nose+'"/>';
+  s += catMouth(mood);
+  s += '<g stroke="'+(cat.id === "eleven" ? "#d4d4d8" : "#a8a29e")+'" stroke-width="2.6" stroke-linecap="round"><path d="M58 118 L22 110"/><path d="M58 128 L24 132"/><path d="M162 118 L198 110"/><path d="M162 128 L196 132"/></g>';
+  s += catExtras(mood, p);
+  s += '</svg>';
+  return s;
+}
+function catDiv(cat, mood, style){
+  return '<div style="aspect-ratio:220/185;'+(style||"")+'">' + catFaceSVG(cat, mood) + '</div>';
+}
+/* ---------------- progress: local dual-write + optional cloud account ---------------- */
+var PROGRESS_KEY = "ma-que-da-xia-2-progress-v1";
+var PROGRESS_BACKUP_KEY = "ma-que-da-xia-2-progress-v1-backup";
+var EMPTY_PROGRESS = { bestScore:0, bestStreak:0, gamesPlayed:0, freeBest:0, fanBest:0, stackBest:0, stackWins:0 };
+var storageFailed = false;
+function sanitizeProgress(p){
+  var out = {};
+  Object.keys(EMPTY_PROGRESS).forEach(function(k){ out[k] = Math.max(0, Math.floor(Number(p && p[k]) || 0)); });
+  return out;
+}
+function parseProgress(raw){
+  if (!raw) return null;
+  try { return sanitizeProgress(JSON.parse(raw)); } catch(e){ return null; }
+}
+function loadProgress(){
+  var rawMain = null, rawBackup = null, main = null, backup = null;
+  try { rawMain = localStorage.getItem(PROGRESS_KEY); } catch(e) {}
+  main = parseProgress(rawMain);
+  if (main) return main;
+  try { rawBackup = localStorage.getItem(PROGRESS_BACKUP_KEY); } catch(e) {}
+  backup = parseProgress(rawBackup);
+  if (backup) return backup;
+  if (rawMain || rawBackup) storageFailed = true; /* saved data exists but neither copy reads back */
+  return Object.assign({}, EMPTY_PROGRESS);
+}
+var progress = loadProgress();
+(function(){
+  try {
+    localStorage.setItem(PROGRESS_KEY + "-probe", "1");
+    localStorage.removeItem(PROGRESS_KEY + "-probe");
+  } catch(e){ storageFailed = true; }
+})();
+function saveProgress(){
+  var s = JSON.stringify(progress);
+  var okMain = false, okBackup = false;
+  try { localStorage.setItem(PROGRESS_KEY, s); okMain = true; } catch(e) {}
+  try { localStorage.setItem(PROGRESS_BACKUP_KEY, s); okBackup = true; } catch(e) {}
+  storageFailed = !(okMain || okBackup);
+  return !storageFailed;
+}
+function mergeProgress(a, b){
+  var out = {};
+  Object.keys(EMPTY_PROGRESS).forEach(function(k){
+    out[k] = Math.max(Number(a && a[k]) || 0, Number(b && b[k]) || 0);
+  });
+  return out;
+}
+function persist(extra){
+  extra = extra || {};
+  if (extra.score) progress.bestScore = Math.max(progress.bestScore, extra.score);
+  if (extra.bestStreak) progress.bestStreak = Math.max(progress.bestStreak, extra.bestStreak);
+  if (extra.finishedGame) progress.gamesPlayed += 1;
+  if (extra.freeScore) progress.freeBest = Math.max(progress.freeBest, extra.freeScore);
+  if (extra.fanScore) progress.fanBest = Math.max(progress.fanBest, extra.fanScore);
+  if (extra.stackTiles) progress.stackBest = Math.max(progress.stackBest, extra.stackTiles);
+  if (extra.stackWin) progress.stackWins += 1;
+  saveProgress();
+  syncToCloud();
+}
+window.addEventListener("pagehide", function(){ saveProgress(); syncToCloud(); });
+
+/* ---------------- cloud account (Google sign-in + REST sync) ----------------
+   Sign-in is Google OAuth done by hand with plain fetch (PKCE flow
+   against the Supabase Auth REST endpoints — no auth library). Records
+   stay in the players table, keyed by the Google user's id (UUID) in
+   the codename column with pin_hash fixed to 'google-auth' — no PIN
+   any more. Record reads/writes keep using the publishable key over
+   the anon REST path, exactly as the previous version did; the auth
+   session only tells us whose row it is. */
+var SB_URL = "https://rllweplyqzvgeztkudrm.supabase.co";
+var SB_REST = SB_URL + "/rest/v1/players";
+var SB_KEY = "sb_publishable_VW72iem6iadpTC5J2qXnhg_z0r8LCT7";
+var authUser = null;   /* auth user object while signed in */
+var acctName = null;   /* players-table key: the signed-in user's id (UUID) */
+var syncState = "idle"; /* idle | ok | fail */
+var syncInFlight = false, syncDirty = false;
+function sbHeaders(extra){
+  var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
+  if (extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+  return h;
+}
+/* session storage that never throws: a sandboxed iframe can block
+   localStorage, and the auth client must not take the page down with it */
+var sbMemStore = {};
+var safeStore = {
+  getItem: function(k){
+    try { var v = localStorage.getItem(k); if (v !== null) return v; } catch(e) {}
+    return Object.prototype.hasOwnProperty.call(sbMemStore, k) ? sbMemStore[k] : null;
+  },
+  setItem: function(k, v){ sbMemStore[k] = v; try { localStorage.setItem(k, v); } catch(e) {} },
+  removeItem: function(k){ delete sbMemStore[k]; try { localStorage.removeItem(k); } catch(e) {} }
+};
+/* ---------------- Google sign-in: hand-rolled OAuth (PKCE) over fetch ----------------
+   The sign-in button builds the authorize URL itself; the return is
+   handled by exchanging the code (or reading an implicit-flow hash)
+   against the Auth REST endpoints, and the session is kept in
+   localStorage with manual refresh-token renewal. */
+var SB_AUTH = SB_URL + "/auth/v1";
+var SB_SESSION_KEY = "ma-que-da-xia-2-auth-session";
+var SB_VERIFIER_KEY = "ma-que-da-xia-2-pkce-verifier";
+var authSession = null; /* { access_token, refresh_token, expires_at } — expires_at in epoch seconds */
+function b64url(bytes){
+  var s = "";
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function pkceRandomVerifier(){
+  var arr = new Uint8Array(48);
+  crypto.getRandomValues(arr);
+  return b64url(arr);
+}
+function pkceChallenge(verifier){
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function(buf){
+    return b64url(new Uint8Array(buf));
+  });
+}
+function storeSession(sess){
+  authSession = sess;
+  if (sess) safeStore.setItem(SB_SESSION_KEY, JSON.stringify(sess));
+  else safeStore.removeItem(SB_SESSION_KEY);
+}
+function readStoredSession(){
+  try {
+    var raw = safeStore.getItem(SB_SESSION_KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    return s && s.access_token ? s : null;
+  } catch(e) { return null; }
+}
+function sessionFromTokenResponse(data){
+  if (!data || !data.access_token) return null;
+  return {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token || (authSession && authSession.refresh_token) || null,
+    expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+    user: data.user || (authSession && authSession.user) || null
+  };
+}
+function authApiHeaders(token){
+  return { "apikey": SB_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" };
+}
+function fetchAuthUser(token){
+  return fetch(SB_AUTH + "/user", { headers: authApiHeaders(token) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; });
+}
+function refreshAcctScreens(){
+  if (el("rec-back")) showRecords();
+  else if (el("menu-records")) showMenu();
+}
+function applySignedInUser(user){
+  authUser = user;
+  /* keep the user profile inside the stored session too, so the
+     signed-in identity survives reloads even before /user answers */
+  if (user && authSession && (!authSession.user || authSession.user.id !== user.id)){
+    authSession.user = user;
+    storeSession(authSession);
+  }
+  var newId = user ? user.id : null;
+  if (newId === acctName){ refreshAcctScreens(); return; }
+  acctName = newId;
+  if (user) syncOnSignIn();
+  else syncState = "idle";
+  refreshAcctScreens();
+}
+function clearSignInState(){
+  authUser = null;
+  acctName = null;
+  syncState = "idle";
+  storeSession(null);
+}
+function refreshSession(){
+  if (!authSession || !authSession.refresh_token) return Promise.resolve(false);
+  return fetch(SB_AUTH + "/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: authSession.refresh_token })
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      var sess = sessionFromTokenResponse(data);
+      if (!sess) return false;
+      storeSession(sess);
+      return true;
+    }).catch(function(){ return false; });
+}
+function activateSession(sess){
+  storeSession(sess);
+  return fetchAuthUser(sess.access_token).then(function(user){
+    if (user) applySignedInUser(user);
+    else clearSignInState();
+  });
+}
+function cleanAuthParamsFromUrl(){
+  try {
+    var params = new URLSearchParams(window.location.search);
+    ["code", "state", "error", "error_code", "error_description"].forEach(function(k){ params.delete(k); });
+    var qs = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : ""));
+  } catch(e) {}
+}
+function initAuth(){
+  var params = null, hashParams = null;
+  try { params = new URLSearchParams(window.location.search); } catch(e) {}
+  try { hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, "")); } catch(e) {}
+  /* 1) PKCE return: ?code=... in the query string */
+  var code = params ? params.get("code") : null;
+  if (code){
+    var verifier = safeStore.getItem(SB_VERIFIER_KEY);
+    safeStore.removeItem(SB_VERIFIER_KEY);
+    cleanAuthParamsFromUrl();
+    if (!verifier) return;
+    fetch(SB_AUTH + "/token?grant_type=pkce", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+    }).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        var sess = sessionFromTokenResponse(data);
+        if (sess) activateSession(sess);
+      }).catch(function(){});
+    return;
+  }
+  /* 2) implicit return: #access_token=... in the fragment */
+  if (hashParams && hashParams.get("access_token")){
+    var expiresIn = parseInt(hashParams.get("expires_in") || "3600", 10);
+    var hashSess = {
+      access_token: hashParams.get("access_token"),
+      refresh_token: hashParams.get("refresh_token"),
+      expires_at: Math.floor(Date.now() / 1000) + (isNaN(expiresIn) ? 3600 : expiresIn)
+    };
+    cleanAuthParamsFromUrl();
+    activateSession(hashSess);
+    return;
+  }
+  if (params && params.get("error")) cleanAuthParamsFromUrl();
+  /* 3) stored session: renew it if expired, then load the user */
+  var stored = readStoredSession();
+  if (!stored) return;
+  authSession = stored;
+  var nowSec = Math.floor(Date.now() / 1000);
+  if (stored.expires_at && stored.expires_at - 60 <= nowSec){
+    refreshSession().then(function(ok){
+      if (!ok){ clearSignInState(); return; }
+      fetchAuthUser(authSession.access_token).then(function(user){
+        if (user) applySignedInUser(user); else clearSignInState();
+      });
+    });
+  } else {
+    fetchAuthUser(stored.access_token).then(function(user){
+      if (user){ applySignedInUser(user); return; }
+      /* token rejected (revoked?): one renewal attempt before giving up */
+      refreshSession().then(function(ok){
+        if (!ok){ clearSignInState(); return; }
+        fetchAuthUser(authSession.access_token).then(function(u2){
+          if (u2) applySignedInUser(u2); else clearSignInState();
+        });
+      });
+    });
+  }
+}
+function googleSignIn(){
+  var btn = el("rec-google-login");
+  if (!(window.crypto && crypto.getRandomValues && crypto.subtle && crypto.subtle.digest)){
+    setRecMsg("呢個瀏覽器唔支援安全登入，請轉用最新版 Chrome 再試。", false);
+    return;
+  }
+  if (btn) btn.disabled = true;
+  var verifier = pkceRandomVerifier();
+  safeStore.setItem(SB_VERIFIER_KEY, verifier);
+  pkceChallenge(verifier).then(function(challenge){
+    var redirectTo = window.location.origin + window.location.pathname;
+    window.location.assign(SB_AUTH + "/authorize?provider=google"
+      + "&redirect_to=" + encodeURIComponent(redirectTo)
+      + "&code_challenge=" + encodeURIComponent(challenge)
+      + "&code_challenge_method=S256");
+  }).catch(function(){
+    if (btn) btn.disabled = false;
+    setRecMsg("登入唔到，請檢查網絡再試。", false);
+  });
+}
+function googleSignOut(){
+  /* clear local state first so the records screen re-renders signed-out;
+     the server-side logout call is best-effort */
+  var token = authSession ? authSession.access_token : null;
+  clearSignInState();
+  if (token){
+    try { fetch(SB_AUTH + "/logout", { method: "POST", headers: authApiHeaders(token) }).catch(function(){}); } catch(e) {}
+  }
+  showRecords("已登出，而家係訪客模式，紀錄會繼續存喺呢部機。");
+}
+function acctDisplayName(){
+  if (!authUser) return "";
+  var md = authUser.user_metadata || {};
+  return md.full_name || md.name || authUser.email || "Google 用戶";
+}
+function updateSyncLabel(){
+  var sy = el("rec-sync");
+  if (sy) sy.textContent = syncStatusText();
+}
+function syncToCloud(){
+  if (!acctName) return;
+  if (syncInFlight){ syncDirty = true; return; }
+  syncInFlight = true;
+  fetch(SB_REST + "?codename=eq." + encodeURIComponent(acctName), {
+    method: "PATCH",
+    headers: sbHeaders({ "Prefer": "return=minimal" }),
+    body: JSON.stringify({ records: progress, updated_at: new Date().toISOString() }),
+    keepalive: true
+  }).then(function(r){
+    syncInFlight = false;
+    syncState = r.ok ? "ok" : "fail";
+    updateSyncLabel();
+    if (syncDirty){ syncDirty = false; syncToCloud(); }
+  }).catch(function(){
+    syncInFlight = false;
+    syncState = "fail";
+    updateSyncLabel();
+    syncDirty = true; /* retried silently on next persist */
+  });
+}
+/* On sign-in: fetch this account's row, merge cloud + local taking the
+   better of each field, then push the merged records back up. A first-time
+   account gets its row created with the local records. */
+function syncOnSignIn(){
+  if (!acctName) return;
+  fetch(SB_REST + "?codename=eq." + encodeURIComponent(acctName) + "&select=records", { headers: sbHeaders() })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rows){
+      if (!rows){ syncState = "fail"; updateSyncLabel(); return; }
+      if (!rows.length){
+        return fetch(SB_REST, {
+          method: "POST",
+          headers: sbHeaders({ "Prefer": "return=minimal" }),
+          body: JSON.stringify({ codename: acctName, pin_hash: "google-auth", records: progress, updated_at: new Date().toISOString() })
+        }).then(function(r){
+          if (r.ok) syncState = "ok";
+          else if (r.status === 409){ syncToCloud(); return; } /* row appeared meanwhile: just push */
+          else syncState = "fail";
+          updateSyncLabel();
+        }).catch(function(){ syncState = "fail"; updateSyncLabel(); });
+      }
+      var merged = mergeProgress(progress, rows[0].records);
+      if (JSON.stringify(merged) !== JSON.stringify(progress)){
+        progress = merged;
+        saveProgress();
+      }
+      syncToCloud();
+      if (el("rec-back")) showRecords(); /* refresh the records screen with merged numbers */
+      else if (el("menu-records")) showMenu();
+    }).catch(function(){ syncState = "fail"; updateSyncLabel(); });
+}
+/* ---------------- player records screen ---------------- */
+var REC_INPUT = "width:100%;padding:.55rem .7rem;border-radius:10px;border:1px solid #cbb887;background:#fdf8ea;color:#22303a;font:inherit;font-size:16px";
+function setRecMsg(text, ok){
+  var m = el("rec-msg");
+  if (m){ m.textContent = text || ""; m.style.color = ok ? "#a7f3d0" : "#fca5a5"; }
+}
+var GOOGLE_G_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.64v3h3.87c2.26-2.09 3.56-5.16 3.56-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 12 12 0 0 0 1.29 6.62l3.98 3.1C6.22 6.87 8.87 4.76 12 4.76z"/></svg>';
+var GOOGLE_BTN_STYLE = "display:inline-flex;align-items:center;justify-content:center;gap:.6rem;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:999px;padding:.65rem 1.3rem;font-size:15px;font-weight:700;letter-spacing:.02em;box-shadow:0 1px 2px rgb(0 0 0 / .3);cursor:pointer;font-family:inherit";
+function syncStatusText(){
+  if (!acctName) return "";
+  if (syncState === "ok") return "雲端同步：已同步 ✓";
+  if (syncState === "fail") return "雲端同步：暫時同步唔到，下次更新紀錄會再試";
+  return "雲端同步：待同步";
+}
+function recordRowsHTML(){
+  function row(name, val){
+    return '<div style="display:flex;justify-content:space-between;gap:.75rem;padding:.45rem 0;border-bottom:1px solid rgb(212 175 55 / .18)"><span style="font-weight:700">' + name + '</span><span style="text-align:right;color:var(--gold);font-weight:900">' + val + '</span></div>';
+  }
+  return row("自由模式 · 最佳戰鬥力", progress.freeBest > 0 ? progress.freeBest.toLocaleString() : "未有紀錄")
+    + row("叫胡練習 · 最高戰鬥力", progress.bestScore > 0 ? progress.bestScore.toLocaleString() : "未有紀錄")
+    + row("叫胡練習 · 最長連勝", progress.bestStreak + " 連勝")
+    + row("計番訓練 · 最高戰鬥力", progress.fanBest > 0 ? progress.fanBest.toLocaleString() : "未有紀錄")
+    + row("疊牌挑戰 · 最高紀錄", progress.stackBest > 0 ? progress.stackBest + " / 18 隻" : "未有紀錄")
+    + row("疊牌挑戰 · 成功次數", progress.stackWins + " 次")
+    + '<div style="display:flex;justify-content:space-between;gap:.75rem;padding:.45rem 0"><span style="font-weight:700">完成對局總數</span><span style="text-align:right;color:var(--gold);font-weight:900">' + progress.gamesPlayed + ' 局</span></div>';
+}
+function showRecords(msg){
+  clearTimers();
+  var acctHTML;
+  if (acctName){
+    var dispName = acctDisplayName();
+    var md2 = (authUser && authUser.user_metadata) || {};
+    var avatarUrl = md2.avatar_url || md2.picture || "";
+    acctHTML = (avatarUrl ? '<img src="' + esc(avatarUrl) + '" alt="" width="44" height="44" style="border-radius:50%;display:block;margin-bottom:.55rem;border:2px solid var(--gold)">' : '')
+      + '<p style="margin:0;font-size:15px">已登入：<b style="color:var(--gold)">' + esc(dispName) + '</b></p>'
+      + (authUser && authUser.email && authUser.email !== dispName ? '<p style="margin:.3rem 0 0;font-size:13px;color:var(--dim)">' + esc(authUser.email) + '</p>' : '')
+      + '<p style="margin:.35rem 0 0;font-size:13px;line-height:1.5;color:var(--dim)">用 Google 登入之後，你嘅紀錄會自動備份去雲端，換手機、換瀏覽器都攞得返，唔使自己搬。</p>'
+      + '<p id="rec-sync" style="margin:.35rem 0 0;font-size:13px;color:var(--dim)">' + syncStatusText() + '</p>'
+      + '<button type="button" id="rec-logout" class="btn btn-ghost" style="margin-top:.75rem;padding:.5rem 1.1rem;font-size:14px">登出</button>';
+  } else {
+    acctHTML = '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--dim)">用 Google 登入之後，你嘅紀錄會自動備份去雲端，換手機、換瀏覽器都攞得返，唔使自己搬。</p>'
+      + '<div style="margin-top:.85rem">'
+      + '<button type="button" id="rec-google-login" style="' + GOOGLE_BTN_STYLE + '">' + GOOGLE_G_SVG + '<span>用 Google 登入</span></button>'
+      + '</div>';
+  }
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.25rem 0 2rem">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">'
+    + '<button type="button" id="rec-back" class="btn btn-ghost" style="padding:.4rem .9rem;font-size:14px">← 主頁</button>'
+    + soundBtnHTML()
+    + '</div>'
+    + '<h1 class="font-display" style="margin:1rem 0 0;text-align:center;font-size:34px;font-weight:900;letter-spacing:.06em">玩家<span style="color:var(--gold)">紀錄</span></h1>'
+    + '<div class="gold-rule" style="margin:.7rem auto 0;width:9rem"></div>'
+    + (storageFailed ? '<div class="feedback-bad" style="margin-top:1rem;padding:.7rem .9rem;font-size:14px;line-height:1.55">⚠️ 本機儲存寫入失敗，紀錄可能存唔到。建議即刻喺下面匯出紀錄碼備份。</div>' : '')
+    + '<div class="panel" style="margin-top:1.25rem;padding:1rem"><h2 class="font-display" style="margin:0 0 .6rem;font-size:19px;font-weight:900;color:var(--gold)">自動備份（WEB 登入版）</h2>'
+    + acctHTML
+    + '<p id="rec-msg" role="status" style="margin:.7rem 0 0;min-height:1.35em;font-size:14px;font-weight:700;line-height:1.5"></p>'
+    + '</div>'
+    + '<div class="panel" style="margin-top:1rem;padding:1rem"><h2 class="font-display" style="margin:0 0 .3rem;font-size:19px;font-weight:900;color:var(--gold)">四個模式紀錄</h2>'
+    + recordRowsHTML()
+    + '</div>'
+    + '<div class="panel" style="margin-top:1rem;padding:1rem"><h2 class="font-display" style="margin:0 0 .5rem;font-size:19px;font-weight:900;color:var(--gold)">手動備份</h2>'
+    + '<p style="margin:0;font-size:13px;line-height:1.55;color:var(--dim)">唔登入都得：匯出紀錄碼自己保管，換機嗰陣匯入返就得。</p>'
+    + '<p style="margin:.35rem 0 0;font-size:13px;line-height:1.55;color:var(--dim)">匯出會將本機紀錄變成一段碼，copy 低保存；換機嗰陣貼返段碼匯入，就會逐項攞最好嗰份合併。</p>'
+    + '<textarea id="rec-code" rows="4" placeholder="紀錄碼會顯示喺呢度；匯入就貼返段碼入嚟" style="' + REC_INPUT + ';margin-top:.6rem;resize:vertical"></textarea>'
+    + '<div style="display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap">'
+    + '<button type="button" id="rec-export" class="btn btn-gold" style="flex:1;padding:.55rem;font-size:14px">匯出紀錄碼</button>'
+    + '<button type="button" id="rec-copy" class="btn btn-ghost" style="flex:1;padding:.55rem;font-size:14px">Copy 紀錄碼</button>'
+    + '<button type="button" id="rec-import" class="btn btn-teal" style="flex:1;padding:.55rem;font-size:14px">匯入紀錄碼</button>'
+    + '</div></div>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  bindSoundBtn();
+  el("rec-back").addEventListener("click", function(){ SoundFX.click(); showMenu(); });
+  if (msg) setRecMsg(msg, true);
+  var logoutBtn = el("rec-logout");
+  if (logoutBtn) logoutBtn.addEventListener("click", function(){
+    SoundFX.click();
+    googleSignOut();
+  });
+  var googleBtn = el("rec-google-login");
+  if (googleBtn) googleBtn.addEventListener("click", function(){ SoundFX.click(); googleSignIn(); });
+  el("rec-export").addEventListener("click", function(){
+    SoundFX.click();
+    el("rec-code").value = btoa(JSON.stringify(progress));
+    setRecMsg("紀錄碼已產生，copy 低保存好，換機嗰陣貼返嚟匯入。", true);
+  });
+  el("rec-copy").addEventListener("click", function(){
+    SoundFX.click();
+    var ta = el("rec-code");
+    if (!ta.value){ setRecMsg("未有紀錄碼，請先撳「匯出紀錄碼」。", false); return; }
+    function done(){ setRecMsg("紀錄碼已 copy 好。", true); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); try { document.execCommand("copy"); } catch(e) {} done(); });
+    } else {
+      ta.select();
+      try { document.execCommand("copy"); } catch(e) {}
+      done();
+    }
+  });
+  el("rec-import").addEventListener("click", function(){
+    SoundFX.click();
+    var code = (el("rec-code").value || "").replace(/\s+/g, "");
+    if (!code){ setRecMsg("請先貼上紀錄碼。", false); return; }
+    try {
+      var obj = JSON.parse(atob(code));
+      if (!obj || typeof obj !== "object") throw new Error("bad code");
+      progress = mergeProgress(progress, obj);
+      saveProgress();
+      syncToCloud();
+      showRecords("匯入成功，紀錄已經逐項合併，攞咗最好嗰份。");
+    } catch(e){
+      setRecMsg("紀錄碼壞咗，匯入唔到，請檢查有冇 copy 漏。", false);
+    }
+  });
+}
+/* ---------------- timers registry (cleared on screen change) ---------------- */
+var timers = [];
+function later(fn, ms){ var id = setTimeout(fn, ms); timers.push(id); return id; }
+function every(fn, ms){ var id = setInterval(fn, ms); timers.push(id); return id; }
+function clearTimers(){ timers.forEach(function(id){ clearTimeout(id); clearInterval(id); }); timers = []; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+var rafId = 0;
+
+/* ---------------- sound toggle button ---------------- */
+function soundBtnHTML(){
+  var m = SoundFX.isMuted();
+  return '<button type="button" id="sound-toggle" class="btn btn-ghost sound-btn" style="padding:.35rem .8rem;font-size:13px" aria-label="'+(m ? "開返音效" : "靜音")+'" aria-pressed="'+m+'">' + (m ? "🔇 音效：關" : "🔊 音效：開") + '</button>';
+}
+function bindSoundBtn(){
+  var b = el("sound-toggle");
+  if (b) b.addEventListener("click", function(){ SoundFX.toggle(); b.outerHTML = soundBtnHTML(); bindSoundBtn(); });
+}
+
+/* ---------------- menu ---------------- */
+function showMenu(){
+  clearTimers();
+  var modes = [
+    { key:"free", name:"自由模式", desc:"同貓俠較量！真・香港麻雀開枱，起糊番數自己揀，三隻貓陪你打到天光。", record: progress.freeBest > 0 ? "最佳戰鬥力 " + progress.freeBest.toLocaleString() : "未開過枱，等你坐莊", tile:31, cat:CATS[1], mood:"start" },
+    { key:"quiz", name:"叫胡練習", desc:"加強叫胡能力：13 隻牌，揀齊全部叫胡牌。揀漏一隻，貓貓即刻笑你。", record: progress.bestScore > 0 ? "最高戰鬥力 " + progress.bestScore.toLocaleString() : "未練過，眼力待鍛鍊", tile:18, cat:CATS[0], mood:"idle" },
+    { key:"fan", name:"計番訓練", desc:"打牌要識計番！睇住食糊牌計番數，答錯出成份明細，包你學識點計。", record: progress.fanBest > 0 ? "最高戰鬥力 " + progress.fanBest.toLocaleString() : "未計過番，唔好俾貓搵笨", tile:32, cat:CATS[2], mood:"start" },
+    { key:"stack", name:"疊牌挑戰", desc:"手細嘅人，一次過疊起 18 隻牌並唔係咁容易㗎…手定先係王道，你敢唔敢試？", record: progress.stackBest > 0 ? "最高疊到 " + progress.stackBest + " / 18 隻" + (progress.stackWins > 0 ? " · 成功 " + progress.stackWins + " 次" : "") : "未挑戰過，座塔等緊你", tile:9, cat:CATS[0], mood:"wrong" }
+  ];
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.25rem"><button type="button" id="menu-records" class="btn btn-ghost" style="padding:.35rem .8rem;font-size:13px">👤 玩家紀錄' + (authUser ? '（' + esc(acctDisplayName()) + '）' : '') + '</button>' + soundBtnHTML() + '</div>'
+    + '<div style="display:flex;align-items:flex-end;justify-content:center;gap:.6rem" aria-hidden="true">'
+    + [9,31,18].map(function(tile, i){ return '<div class="tile" style="width:3rem;transform:rotate('+((i-1)*6)+'deg) translateY('+(i===1?-7:0)+'px)">' + tileFaceSVG(tile) + '</div>'; }).join("")
+    + '</div>'
+    + '<h1 class="font-display" style="margin-top:1rem;text-align:center;font-size:52px;font-weight:900;line-height:1;letter-spacing:.08em">麻雀<span style="color:var(--gold)">大俠</span></h1>'
+    + '<div class="gold-rule" style="margin:0.9rem auto 0;width:11rem"></div>'
+    + '<p style="margin-top:.75rem;text-align:center;font-size:15px;font-weight:600;color:var(--dim)">四種玩法，同布冧、Eleven、花花三隻貓俠過招！</p>'
+    + '<div style="margin-top:1.25rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem">'
+    + CATS.map(function(cat, i){
+        return '<div class="panel" style="padding:.4rem .5rem .6rem;text-align:center">' + catDiv(cat, i===0?"start":i===1?"idle":"wrong", "margin:0 auto;width:100%;max-width:104px")
+          + '<p style="margin:.2rem 0 0;font-size:14px;font-weight:900;color:var(--gold)">'+esc(cat.name)+'</p>'
+          + '<p style="margin:.15rem 0 0;font-size:12px;line-height:1.35;color:var(--dim)">'+esc(cat.intro)+'</p></div>';
+      }).join("")
+    + '</div>'
+    + '<div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.6rem">'
+    + modes.map(function(mode, i){
+        return '<button type="button" data-mode="'+mode.key+'" aria-label="開始'+mode.name+'" class="card-ivory" style="display:flex;width:100%;align-items:center;gap:.75rem;padding:.75rem;text-align:left;cursor:pointer;font:inherit;transition:transform .1s">'
+          + '<div class="tile" style="width:2.75rem;flex-shrink:0" aria-hidden="true">' + tileFaceSVG(mode.tile) + '</div>'
+          + '<div style="min-width:0;flex:1"><p style="margin:0;font-size:20px;font-weight:900"><span style="margin-right:.4rem;font-size:14px;font-weight:900;color:#9c1414">模式'+(i+1)+'</span>'+mode.name+'</p>'
+          + '<p style="margin:.15rem 0 0;font-size:14px;line-height:1.4;color:#6b5d3f">'+mode.desc+'</p>'
+          + '<p style="margin:.25rem 0 0;font-size:12px;font-weight:900;letter-spacing:.03em;color:#175c46">最佳紀錄：'+mode.record+'</p></div>'
+          + '<div style="width:3.5rem;flex-shrink:0" aria-hidden="true">' + catFaceSVG(mode.cat, mode.mood) + '</div>'
+          + '</button>';
+      }).join("")
+    + '</div>'
+    + '<button type="button" id="menu-learn" class="btn btn-ivory" style="margin-top:1rem;width:100%;padding:.9rem;font-size:18px">新手教學：認牌、上碰槓、計番</button>'
+    + '<div class="panel" style="margin-top:1.5rem;padding:1rem;font-size:14px;line-height:1.6"><h2 class="font-display" style="margin:0 0 .4rem;font-size:18px;font-weight:900;color:var(--gold)">點玩？</h2>'
+    + '<ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.25rem">'
+    + '<li><b>自由模式</b>：真香港麻雀開枱，136 隻牌，你對三隻貓；開枱前揀 0／1／3 番起糊</li>'
+    + '<li><b>叫胡練習</b>：13 隻手牌揀齊全部叫胡牌，10 題一輪，3 個心，過第 3／8 題加心</li>'
+    + '<li><b>計番訓練</b>：睇住食糊牌計番，揀番數或者揀番種；答錯出完整番數明細教你計</li>'
+    + '<li><b>疊牌挑戰</b>：撳掣放牌疊塔，疊滿 18 隻為贏；放歪會越疊越斜，斜得太勁成座冧</li>'
+    + '<li>四個模式嘅最佳紀錄會分開保存；撳左上角「玩家紀錄」登入帳戶，紀錄會同步去雲端，換機都攞得返</li>'
+    + '<li>音效：摸牌、打牌、碰、槓、食糊都有聲，右上角可以開關</li>'
+    + '</ul></div>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  bindSoundBtn();
+  el("menu-records").addEventListener("click", function(){ SoundFX.click(); showRecords(); });
+  app.querySelectorAll("[data-mode]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      SoundFX.click();
+      var k = btn.getAttribute("data-mode");
+      if (k === "free") showFreeSetup();
+      else if (k === "quiz") startQuiz();
+      else if (k === "fan") startFanQuiz();
+      else if (k === "stack") startStack();
+    });
+  });
+  el("menu-learn").addEventListener("click", function(){ SoundFX.click(); showLearn(); });
+}
+
+/* ---------------- learn ---------------- */
+var FAN_TABLE = [
+  ["平糊","1 番","四組都係順子，眼唔係三元／門風／圈風"],
+  ["三元刻子","1 番","中、發、白任何一組刻子／槓"],
+  ["門風／圈風刻子","1 番","自己個風／圈風嘅刻子（兩樣都中就 2 番）"],
+  ["門前清／自摸","各 1 番","冇上碰過就食糊／自己摸到食糊"],
+  ["槓上花／海底／河底","各 1 番","槓完補牌自摸／摸最後一隻／食最後一隻打牌"],
+  ["混一色","3 番","一種花色 + 字牌"],
+  ["對對糊","3 番","四組都係刻子／槓"],
+  ["小三元／大三元","5／8 番","兩組三元刻子 + 三元眼／三組三元刻子"],
+  ["小四喜／大四喜","6／13 番","三組風刻子 + 風眼／四組風刻子"],
+  ["清一色","7 番","全部同一種花色，冇字牌"],
+  ["字一色","10 番","全部字牌"]
+];
+function learnTileRow(tiles, w){
+  return '<div style="display:flex;flex-wrap:wrap;gap:.25rem">' + tiles.map(function(t){ return tileDiv(t, "", "width:"+(w||36)+"px"); }).join("") + '</div>';
+}
+function learnSection(title, body){
+  return '<section class="panel" style="margin-top:1.25rem;padding:1rem"><h2 class="font-display" style="margin:0;font-size:22px;font-weight:900;color:var(--gold)">'+title+'</h2><div style="margin-top:.5rem;display:flex;flex-direction:column;gap:.75rem;font-size:15px;line-height:1.65">'+body+'</div></section>';
+}
+function showLearn(){
+  clearTimers();
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1rem 0 2rem">'
+    + '<button type="button" id="learn-back" class="btn btn-ghost" style="padding:.4rem .9rem;font-size:14px">← 返主選單</button>'
+    + '<h1 class="font-display" style="margin:.75rem 0 0;font-size:32px;font-weight:900;line-height:1.25">新手教學：<span style="color:var(--gold)">香港麻雀</span></h1>'
+    + '<p style="margin:.4rem 0 0;font-size:15px;font-weight:600;color:var(--dim)">四個人輪流摸牌、打牌，鬥快砌出一副贏牌。一副牌 136 隻，冇花牌。</p>'
+    + learnSection("第一步 — 認識麻雀牌",
+        '<div><p class="font-display" style="margin:0 0 .3rem;font-size:17px;font-weight:900;color:var(--gold)">萬子（1–9 萬）</p>'+learnTileRow([0,1,2,3,4,5,6,7,8])+'</div>'
+      + '<div><p class="font-display" style="margin:0 0 .3rem;font-size:17px;font-weight:900;color:var(--gold)">筒子（1–9 筒）— 數圓圈</p>'+learnTileRow([9,10,11,12,13,14,15,16,17])+'</div>'
+      + '<div><p class="font-display" style="margin:0 0 .3rem;font-size:17px;font-weight:900;color:var(--gold)">索子（1–9 索）— 數竹枝，一索係隻雀</p>'+learnTileRow([18,19,20,21,22,23,24,25,26])+'</div>'
+      + '<div><p class="font-display" style="margin:0 0 .3rem;font-size:17px;font-weight:900;color:var(--gold)">風牌（東南西北）同三元牌（中發白）</p>'+learnTileRow([27,28,29,30,31,32,33])+'<p style="margin:.3rem 0 0">字牌唔可以砌順子，淨係可以碰同槓。每隻牌有 4 隻。</p></div>')
+    + learnSection("第二步 — 遊戲目標",
+        '<p style="margin:0">做第一個砌到 <b>14 隻牌</b>贏牌組合嘅人：</p>'
+      + '<p style="margin:0;text-align:center;font-size:18px;font-weight:900;color:var(--gold)">4 組面子 + 1 對眼 = 14 隻</p>'
+      + learnTileRow([19,20,21,13,13,13,15,16,17,31,31,31,28,28], 28)
+      + '<p style="margin:0">上面就係一副贏牌：順子 + 刻子 + 順子 + 紅中刻子 + 南風眼。</p>')
+    + learnSection("第三步 — 面子類型",
+        '<div style="display:flex;align-items:center;gap:.75rem">'+learnTileRow([12,13,14])+'<p style="margin:0"><b>上（順子）</b>：同花色 3 隻連續牌。字牌唔得。</p></div>'
+      + '<div style="display:flex;align-items:center;gap:.75rem">'+learnTileRow([31,31,31])+'<p style="margin:0"><b>碰（刻子）</b>：3 隻一模一樣。任何牌都得。</p></div>'
+      + '<div style="display:flex;align-items:center;gap:.75rem">'+learnTileRow([24,24,24,24])+'<p style="margin:0"><b>槓</b>：4 隻一模一樣，當一組面子，槓完由牌牆補一隻。</p></div>'
+      + '<div style="display:flex;align-items:center;gap:.75rem">'+learnTileRow([27,27])+'<p style="margin:0"><b>眼（對子）</b>：2 隻一樣，贏牌要剛好 1 對。</p></div>')
+    + learnSection("第四步 — 一局點打",
+        '<p style="margin:0">逆時針輪流：<b>摸牌</b>由牌牆攞一隻 → 睇下食唔食得糊／槓唔槓得 → <b>打牌</b>打出一隻。莊家（東）先摸先打；莊家贏或者流局就連莊，唔係就轉莊。</p>'
+      + '<p style="margin:0">摸到砌好晒叫「自摸」；食人哋打嗰隻叫「食糊」，打出嗰位叫「出銃」。</p>')
+    + learnSection("第五步 — 上、碰、槓、食糊",
+        '<ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.25rem">'
+      + '<li><b>上</b> — 用上家（你左邊嗰位）打嘅牌砌順子，<b>只可以上上家</b></li>'
+      + '<li><b>碰</b> — 邊個打都得，你有兩隻一樣就可以碰</li>'
+      + '<li><b>槓</b> — 你有三隻一樣，食人哋打嗰隻開槓；自己摸齊四隻就暗槓／加槓</li>'
+      + '<li><b>食糊</b> — 砌好晒，叫麻雀！</li>'
+      + '<li><b>過</b> — 唔要，等下一位</li></ul>'
+      + '<p style="margin:0;text-align:center;font-size:18px;font-weight:900;color:var(--gold)">優先次序：食糊 ＞ 槓／碰 ＞ 上</p>'
+      + '<p style="margin:0">上／碰完唔使摸牌，直接打一隻；槓完要補一隻先打。</p>')
+    + learnSection("第六步 — 番數",
+        '<p style="margin:0">贏牌要夠<b>最低番數</b>先食得：好多枱 3 番起糊；呢度新手級 0 番起糊（雞糊都食得），之後 1 番、3 番慢慢加上去。未夠番砌好晒都唔食得，要打一隻出去。</p>'
+      + '<div style="overflow:hidden;border-radius:12px"><table style="width:100%;font-size:14px;border-collapse:collapse"><tbody>'
+      + FAN_TABLE.map(function(row, i){
+          return '<tr style="background:'+(i % 2 ? "rgb(255 255 255 / .04)" : "rgb(0 0 0 / .3)")+'"><td style="padding:.4rem .6rem;font-weight:900;white-space:nowrap">'+row[0]+'</td><td style="padding:.4rem .6rem;font-weight:900;color:var(--gold);white-space:nowrap">'+row[1]+'</td><td style="padding:.4rem .6rem">'+row[2]+'</td></tr>';
+        }).join("")
+      + '</tbody></table></div>'
+      + '<p style="margin:0">番數可以疊加，上限 13 番。呢張枱唔計七對子、十三么。</p>')
+    + learnSection("第七步 — 基本策略",
+        '<ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem">'
+      + '<li>留住接近嘅牌：同花色 4-5、3-5 差一隻就成順子，唔好拆</li>'
+      + '<li>先打孤張：冇鄰居嘅 1、9 同散字牌早啲打走</li>'
+      + '<li>留意已打牌：一隻牌出咗 3 隻，第 4 隻冇人碰／槓到，但仲有可能俾人食糊，唔係絕對安全</li>'
+      + '<li>留意明牌：有人碰咗紅中，就唔好再餵字牌俾佢做大牌</li>'
+      + '<li>諗番數：3 番起糊嗰陣，齋砌順子好易未夠番，要預早做混一色／對對糊</li></ul>'
+      + '<p style="margin:0">打牌嗰陣撳「提示打邊隻」，貓貓教練會話你知邊隻最值得打；聽牌嗰陣會顯示聽邊啲、幾多番。</p>')
+    + '<button type="button" id="learn-play" class="btn btn-primary" style="margin-top:1.5rem;width:100%;padding:1rem;font-size:24px">明白晒，開枱！</button>'
+    + '<p style="margin:1rem 0 0;text-align:center;font-size:14px;color:var(--dim)">規則參考：<a href="https://www.mahjonggame.hk/zh-hk/learn/hk-mahjong/how-to-play" target="_blank" rel="noreferrer" style="color:inherit;font-weight:700;text-decoration:underline">mahjonggame.hk 香港麻雀教學</a></p>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("learn-back").addEventListener("click", function(){ SoundFX.click(); showMenu(); });
+  el("learn-play").addEventListener("click", function(){ SoundFX.click(); showFreeSetup(); });
+}
+
+/* ---------------- free mode setup ---------------- */
+var FREE_OPTIONS = [
+  { minFan:0, tier:1, title:"0 番起糊", desc:"雞糊都食得，貓貓慢慢打，啱新手熱身" },
+  { minFan:1, tier:2, title:"1 番起糊", desc:"要有啲番先食得，貓貓開始認真" },
+  { minFan:3, tier:3, title:"3 番起糊", desc:"正式香港枱規矩，三貓出盡全力" }
+];
+var freeSelected = 1;
+function showFreeSetup(){
+  clearTimers();
+  var choice = FREE_OPTIONS[freeSelected];
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1rem 0 2rem">'
+    + '<button type="button" id="free-back" class="btn btn-ghost" style="padding:.4rem .9rem;font-size:14px">← 返主選單</button>'
+    + '<h1 class="font-display" style="margin:.75rem 0 0;font-size:32px;font-weight:900;line-height:1.25">自由模式：<span style="color:var(--gold)">開枱揀規矩</span></h1>'
+    + '<p style="margin:.4rem 0 0;font-size:15px;font-weight:600;color:var(--dim)">你對布冧、Eleven、花花，真・香港麻雀 136 隻牌。先揀今枱幾番起糊，揀完即刻開枱！</p>'
+    + '<div style="margin-top:1.25rem;display:flex;gap:.5rem" role="group" aria-label="起糊番數">'
+    + FREE_OPTIONS.map(function(opt, i){
+        return '<button type="button" data-fan="'+i+'" aria-pressed="'+(freeSelected===i)+'" class="btn '+(freeSelected===i ? "btn-gold" : "btn-ivory")+'" style="flex:1;padding:.75rem;font-size:18px">'+opt.title+'</button>';
+      }).join("")
+    + '</div>'
+    + '<div class="panel" style="margin-top:.75rem;padding:1rem"><p style="margin:0;font-size:16px;font-weight:900;color:var(--gold)">'+choice.title+'</p>'
+    + '<p style="margin:.15rem 0 0;font-size:14px;font-weight:600;color:var(--dim)">'+choice.desc+'</p>'
+    + '<ul style="margin:.5rem 0 0;padding-left:1.2rem;font-size:14px;line-height:1.6;display:flex;flex-direction:column;gap:.25rem"><li>逆時針摸打，上只可以上上家，碰／槓邊個打都得</li><li>優先次序：食糊 ＞ 槓／碰 ＞ 上</li><li>食糊／自摸加戰鬥力（200 + 每番 100），出銃扣返咁多</li></ul></div>'
+    + '<button type="button" id="free-start" class="btn btn-primary" style="margin-top:1.25rem;width:100%;padding:1rem;font-size:24px">開枱！'+choice.title+'</button>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("free-back").addEventListener("click", function(){ SoundFX.click(); showMenu(); });
+  app.querySelectorAll("[data-fan]").forEach(function(b){
+    b.addEventListener("click", function(){ SoundFX.select(); freeSelected = Number(b.getAttribute("data-fan")); showFreeSetup(); });
+  });
+  el("free-start").addEventListener("click", function(){ SoundFX.deal(); startTable(FREE_OPTIONS[freeSelected].tier); });
+}
+/* ---------------- 叫胡練習 (tenpai quiz) ---------------- */
+function quizStage(q){
+  if (q <= 3) return { tier:1, genLevel:[2,5,9][q-1], label:"熱身" };
+  if (q <= 6) return { tier:2, genLevel:[2,5,9][q-4], label:"進階" };
+  if (q <= 9) return { tier:3, genLevel:[3,6,9][q-7], label:"高手過招" };
+  return { tier:4, genLevel:5, label:"宗師決戰" };
+}
+var quiz = null, quizConfirmQuit = false;
+function names(tiles){ return tiles.map(tileName).join("、"); }
+function startQuiz(){
+  clearTimers(); quizConfirmQuit = false;
+  var stage = quizStage(1);
+  quiz = { tier:stage.tier, level:1, hearts:3, score:0, streak:0, bestStreak:0, correctCount:0, answeredCount:0,
+    question: generateQuestion(stage.tier, stage.genLevel), selected:[], phase:"answering", result:null,
+    mood:"start", line: pickLine("start"), completed:false, prevBest: progress.bestScore };
+  renderQuiz();
+  SoundFX.deal();
+}
+function quizCatAnim(){
+  if (quiz.mood === "correct" || quiz.mood === "levelup") return "cat-shake";
+  if (quiz.mood === "wrong" || quiz.mood === "gameover") return "cat-laugh";
+  return "cat-bob";
+}
+function renderQuiz(){
+  clearTimers();
+  var g = quiz; var cat = catFor(g.tier, g.level);
+  var feedback = g.phase === "feedback" && g.result;
+  var optionCols = g.question.options.length <= 6 ? 6 : g.question.options.length === 8 ? 4 : g.question.options.length === 10 ? 5 : 6;
+  var hearts = "";
+  for (var i = 0; i < 5; i++) hearts += '<span style="color:'+(i < g.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
+  var html = '<div class="screen screen-fixed"><div class="wrap pt-safe" style="display:flex;min-height:0;flex:1;flex-direction:column;padding-left:.75rem;padding-right:.75rem">'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
+    + '<span class="hud-chip"><span class="font-display" style="font-size:13px;color:var(--gold)">叫胡練習</span>·第'+g.level+'/10題（'+quizStage(g.level).label+'）</span>'
+    + '<span class="hud-chip" style="position:relative;letter-spacing:.08em" aria-label="仲有 '+g.hearts+' 個心">'+hearts+(feedback && g.result.heartGained ? '<span class="heart-float" style="position:absolute;top:-4px;right:4px;font-size:18px;font-weight:900;color:#fca5a5">+1♥</span>' : '')+'</span>'
+    + '<span class="hud-chip">戰鬥力 <span class="pop-in" style="display:inline-block;font-weight:900;color:var(--gold)">'+g.score.toLocaleString()+'</span></span>'
+    + '<span class="hud-chip" style="font-weight:900;'+(g.streak >= 2 ? "border-color:var(--gold);background:var(--gold);color:#3d2c05" : "")+'" aria-label="連勝 '+g.streak+'">連勝x'+g.streak+'</span>'
+    + '<button type="button" id="quiz-quit" class="btn '+(quizConfirmQuit ? "btn-primary" : "btn-ghost")+'" style="margin-left:auto;flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(quizConfirmQuit ? "真係投降？" : "投降")+'</button>'
+    + '</div>'
+    + '<div style="position:relative;display:flex;min-height:0;flex:1;align-items:center;padding:.25rem 0">'
+    + '<div class="'+quizCatAnim()+'" style="aspect-ratio:220/185;width:64%;max-width:290px;max-height:100%;flex-shrink:0">' + catFaceSVG(cat, g.mood) + '</div>'
+    + '<div class="card-ivory" style="position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:10;width:47%;padding:.75rem"><div class="speech-arrow"></div>'
+    + '<p style="position:relative;margin:0;font-size:12px;font-weight:900;letter-spacing:.05em;color:#9c1414">'+esc(cat.name)+'</p>'
+    + '<p style="position:relative;margin:.15rem 0 0;font-size:17px;font-weight:700;line-height:1.35">'+esc(g.line)+'</p></div>'
+    + '</div>'
+    + '<div style="margin-bottom:.25rem;display:flex;align-items:baseline;justify-content:space-between"><h2 class="font-display" style="margin:0;font-size:17px;font-weight:900;color:var(--gold)">你手牌（13 隻）</h2><p style="margin:0;font-size:12px;font-weight:600;color:var(--dim)">聽緊邊隻？可以多過一隻㗎</p></div>'
+    + '<div class="hand-row">'
+    + g.question.hand.map(function(tile, i){ return '<div class="tile deal-in" style="animation-delay:'+(i*18)+'ms">' + tileFaceSVG(tile) + '</div>'; }).join("")
+    + '</div>'
+    + '<h2 class="font-display" style="margin:0.9rem 0 .4rem;font-size:17px;font-weight:900;color:var(--gold)">'+(feedback ? "答案揭曉" : "揀晒全部聽牌")+'</h2>'
+    + '<div style="display:grid;gap:.4rem;grid-template-columns:repeat('+optionCols+',minmax(0,1fr))">'
+    + g.question.options.map(function(tile){
+        var selected = g.selected.indexOf(tile) >= 0;
+        var isWait = g.question.waits.indexOf(tile) >= 0;
+        var badge = null, badgeStyle = "", ring = "";
+        if (feedback){
+          if (isWait && selected){ badge = "✓"; badgeStyle = "background:#2e9e5b;color:#fff"; ring = "tile-ok"; }
+          else if (isWait && !selected){ badge = "漏"; badgeStyle = "background:#e0a81c;color:#3d2c05"; ring = "tile-miss"; }
+          else if (!isWait && selected){ badge = "✗"; badgeStyle = "background:#c62828;color:#fff"; ring = "tile-bad"; }
+        } else if (selected){ badge = "✓"; badgeStyle = "background:var(--gold);color:#3d2c05"; ring = "tile-sel"; }
+        return '<button type="button" data-opt="'+tile+'" '+(feedback ? "disabled" : "")+' aria-pressed="'+selected+'" aria-label="揀'+tileName(tile)+'" class="tile '+ring+'" style="transition:transform .15s;'+(selected && !feedback ? "transform:translateY(-8px)" : "")+'">' + tileFaceSVG(tile, feedback && !isWait && !selected) + (badge ? '<span class="badge" style="'+badgeStyle+'" aria-hidden="true">'+badge+'</span>' : '') + '</button>';
+      }).join("")
+    + '</div>'
+    + '<div style="padding:.75rem 0">'
+    + (feedback
+      ? '<div class="pop-in"><div role="status" class="'+(g.result.correct ? "feedback-ok" : "feedback-bad")+'" style="padding:.75rem;font-size:14px;font-weight:600;line-height:1.6">'
+        + (g.result.correct
+          ? '<p style="margin:0;font-size:16px;font-weight:900">啱晒！聽 '+names(g.question.waits)+'　+'+g.result.gained+' 戰鬥力</p>'
+            + (g.result.heartGained ? '<p style="margin:.2rem 0 0">過關獎勵：+1♥ 心心！</p>' : '')
+            + (g.result.heartFull ? '<p style="margin:.2rem 0 0">過關獎勵本來加心，不過心心已經滿晒（5 心）！</p>' : '')
+            + (g.completed ? '<p style="margin:.2rem 0 0">十題全部過關，一輪完成！貓俠都要俾返個服字你！</p>' : '')
+          : '<p style="margin:0;font-size:16px;font-weight:900">唔啱呀…正確聽牌係：'+names(g.question.waits)+'</p>'
+            + (g.result.missed.length ? '<p style="margin:.2rem 0 0">漏咗揀：'+names(g.result.missed)+'</p>' : '')
+            + (g.result.extra.length ? '<p style="margin:.2rem 0 0">揀多咗：'+names(g.result.extra)+'</p>' : '')
+            + '<p style="margin:.2rem 0 0">'+(g.result.gameOver ? "心心用晒喇…" : "扣 1♥ 同 "+WRONG_PENALTY+" 戰鬥力，下一題再嚟過！")+'</p>')
+        + '</div><button type="button" id="quiz-advance" class="btn btn-primary" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:20px">'+((g.result.gameOver || g.completed) ? "睇結算" : g.result.correct ? "下一題" : "知喇，再嚟一題")+'</button></div>'
+      : '<button type="button" id="quiz-submit" class="btn btn-primary" style="width:100%;padding:.9rem;font-size:20px" '+(g.selected.length === 0 ? "disabled" : "")+'>'+(g.selected.length === 0 ? "OK，就係佢！（未揀牌）" : "OK，就係佢！（已揀 "+g.selected.length+" 隻）")+'</button>')
+    + '</div>'
+    + '</div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("quiz-quit").addEventListener("click", function(){
+    if (quizConfirmQuit){ SoundFX.click(); showMenu(); }
+    else { quizConfirmQuit = true; renderQuiz(); }
+  });
+  if (!feedback){
+    app.querySelectorAll("[data-opt]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var tile = Number(b.getAttribute("data-opt"));
+        var idx = quiz.selected.indexOf(tile);
+        if (idx >= 0) quiz.selected.splice(idx, 1); else quiz.selected.push(tile);
+        SoundFX.select();
+        renderQuiz();
+      });
+    });
+    var sub = el("quiz-submit");
+    if (sub) sub.addEventListener("click", quizSubmit);
+    // cat gets impatient
+    every(function(){
+      if (quiz && quiz.phase === "answering"){ quiz.mood = "idle"; quiz.line = pickLine("idle"); renderQuiz(); }
+    }, 10000);
+  } else {
+    el("quiz-advance").addEventListener("click", quizAdvance);
+    if (g.result.correct){
+      later(quizAdvance, g.completed ? 2800 : 2000);
+    }
+  }
+}
+function quizSubmit(){
+  var g = quiz;
+  if (!g || g.phase !== "answering" || g.selected.length === 0) return;
+  var waits = g.question.waits;
+  var missed = waits.filter(function(t){ return g.selected.indexOf(t) < 0; });
+  var extra = g.selected.filter(function(t){ return waits.indexOf(t) < 0; });
+  var correct = missed.length === 0 && extra.length === 0;
+  if (correct){
+    var gained = scoreFor(g.tier, waits.length, g.streak);
+    var streak = g.streak + 1;
+    var heartLevel = g.level % 5 === 3;
+    var heartGained = heartLevel && g.hearts < 5;
+    var completed = g.level === 10;
+    var mood = completed ? "levelup" : heartGained ? "heart" : "correct";
+    g.score += gained; g.streak = streak; g.bestStreak = Math.max(g.bestStreak, streak);
+    g.hearts += heartGained ? 1 : 0; g.correctCount += 1; g.answeredCount += 1;
+    g.phase = "feedback"; g.mood = mood; g.line = pickLine(mood); g.completed = completed;
+    g.result = { correct:true, gained:gained, missed:[], extra:[], heartGained:heartGained, heartFull: heartLevel && !heartGained, gameOver:false };
+    if (completed) persist({ score: g.score, bestStreak: g.bestStreak, finishedGame: true });
+    if (heartGained) SoundFX.heart(); else SoundFX.correct();
+    if (completed) later(function(){ SoundFX.win(); }, 250);
+  } else {
+    var hearts = g.hearts - 1;
+    var gameOver = hearts <= 0;
+    g.hearts = hearts; g.score = Math.max(0, g.score - WRONG_PENALTY); g.streak = 0; g.answeredCount += 1;
+    g.phase = "feedback"; g.mood = gameOver ? "gameover" : "wrong"; g.line = pickLine(g.mood);
+    g.result = { correct:false, gained:0, missed:missed, extra:extra, heartGained:false, heartFull:false, gameOver:gameOver };
+    if (gameOver){ persist({ score: g.score, bestStreak: g.bestStreak, finishedGame: true }); SoundFX.lose(); }
+    else SoundFX.wrong();
+  }
+  renderQuiz();
+}
+function quizAdvance(){
+  var g = quiz;
+  if (!g || g.phase !== "feedback" || !g.result) return;
+  quizConfirmQuit = false;
+  if (g.result.gameOver || g.completed){ renderQuizResults(); return; }
+  if (!g.result.correct){
+    var stage = quizStage(g.level);
+    g.question = generateQuestion(stage.tier, stage.genLevel);
+    g.selected = []; g.phase = "answering"; g.result = null; g.mood = "idle"; g.line = pickLine("idle");
+    renderQuiz(); SoundFX.deal(); return;
+  }
+  var level = g.level + 1; var stage2 = quizStage(level);
+  g.tier = stage2.tier; g.level = level;
+  g.question = generateQuestion(stage2.tier, stage2.genLevel);
+  g.selected = []; g.phase = "answering"; g.result = null; g.mood = "idle"; g.line = pickLine("idle");
+  renderQuiz(); SoundFX.deal();
+}
+function renderQuizResults(){
+  clearTimers();
+  var g = quiz;
+  var grade = gradeFor(g.score);
+  var accuracy = g.answeredCount > 0 ? Math.round((g.correctCount / g.answeredCount) * 100) : 0;
+  var isNewRecord = g.score > g.prevBest && g.score > 0;
+  var cat = catFor(g.tier, g.level);
+  var bestScore = Math.max(progress.bestScore, g.score);
+  var stats = [ ["今次戰鬥力", g.score.toLocaleString()], ["最高戰鬥力", bestScore.toLocaleString()], ["去到邊度", g.completed ? "十題一輪，全部完成！" : "打到第 "+g.level+" 題"], ["答啱率", accuracy + "%（" + g.correctCount + "/" + g.answeredCount + "）"], ["最長連勝", g.bestStreak + " 連勝"] ];
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem;text-align:center">'
+    + '<div class="cat-laugh" style="margin:0 auto;aspect-ratio:220/185;width:11rem">' + catFaceSVG(cat, "gameover") + '</div>'
+    + '<p style="margin:.25rem 0 0;font-size:14px;font-weight:700;color:var(--dim)">'+esc(cat.name)+'：「'+esc(g.line)+'」</p>'
+    + '<h1 class="font-display" style="margin:1rem 0 0;font-size:30px;font-weight:900;line-height:1.3">實力評級<span style="display:block;margin-top:.25rem;font-size:36px;letter-spacing:.05em;color:var(--gold)">'+grade.title+'</span></h1>'
+    + '<p style="margin:.5rem auto 0;max-width:24rem;font-size:16px;font-weight:600;color:var(--dim)">'+grade.comment+'</p>'
+    + (isNewRecord ? '<p class="pop-in" style="margin:0.75rem auto 0;width:fit-content;border-radius:999px;border:1px solid #8a6d1c;background:linear-gradient(180deg,#f0d47c,#c9a227);padding:.4rem 1rem;font-size:16px;font-weight:900;color:#3d2c05;box-shadow:0 8px 16px rgb(0 0 0 / .35)">新紀錄！最高戰鬥力更新！</p>' : '')
+    + '<div style="margin-top:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left">'
+    + stats.map(function(s, i){ return '<div class="panel" style="padding:.9rem;'+(i===2 ? "grid-column:span 2" : "")+'"><p style="margin:0;font-size:12px;font-weight:700;color:var(--dim)">'+s[0]+'</p><p style="margin:.15rem 0 0;font-size:20px;font-weight:900">'+s[1]+'</p></div>'; }).join("")
+    + '</div>'
+    + '<button type="button" id="res-restart" class="btn btn-primary" style="margin-top:1.5rem;width:100%;padding:1rem;font-size:24px">再練一輪</button>'
+    + '<button type="button" id="res-menu" class="btn btn-ghost" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:18px">返去主選單</button>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("res-restart").addEventListener("click", function(){ SoundFX.click(); startQuiz(); });
+  el("res-menu").addEventListener("click", function(){ SoundFX.click(); showMenu(); });
+}
+/* ---------------- 計番訓練 (fan quiz) ---------------- */
+function fanPick(arr){ return arr[rnd(arr.length)]; }
+function fanTryBuild(style){
+  var counts = new Array(34).fill(0); var melds = [];
+  var suitA = rnd(3); var suits3 = [0,1,2];
+  function addTiles(tiles){ for (var i = 0; i < tiles.length; i++){ if ((counts[tiles[i]]||0) >= 4) return false; counts[tiles[i]] = (counts[tiles[i]]||0) + 1; } return true; }
+  function seq(suit){ var base = suit * 9 + rnd(7); return { kind:"sequence", tiles:[base, base+1, base+2] }; }
+  function tripSuit(suit){ var t = suit * 9 + rnd(9); return { kind:"triplet", tiles:[t,t,t] }; }
+  function tripHonor(h){ return { kind:"triplet", tiles:[h,h,h] }; }
+  function anySeq(){ return seq(fanPick(suits3)); }
+  function anyTrip(){ return Math.random() < 0.3 ? tripHonor(27 + rnd(7)) : tripSuit(fanPick(suits3)); }
+  var i;
+  if (style === "seq"){ for (i = 0; i < 4; i++) melds.push(anySeq()); }
+  else if (style === "trip"){ for (i = 0; i < 4; i++) melds.push(anyTrip()); }
+  else if (style === "mix"){ for (i = 0; i < 4; i++) melds.push(Math.random() < 0.5 ? anySeq() : anyTrip()); }
+  else if (style === "flushSeq"){ for (i = 0; i < 4; i++) melds.push(seq(suitA)); }
+  else if (style === "flushMix"){
+    for (i = 0; i < 4; i++){ var r = Math.random(); if (r < 0.35) melds.push(tripHonor(27 + rnd(7))); else if (r < 0.65) melds.push(tripSuit(suitA)); else melds.push(seq(suitA)); }
+  } else {
+    var dragons = shuffle([31,32,33]); var nDrag = Math.random() < 0.4 ? 3 : 2;
+    for (i = 0; i < nDrag; i++) melds.push(tripHonor(dragons[i]));
+    while (melds.length < 4) melds.push(Math.random() < 0.5 ? anySeq() : anyTrip());
+  }
+  var pair;
+  if (style === "flushSeq") pair = suitA * 9 + rnd(9);
+  else if (style === "flushMix") pair = Math.random() < 0.45 ? 27 + rnd(7) : suitA * 9 + rnd(9);
+  else if (style === "dragon" && Math.random() < 0.4) pair = fanPick([31,32,33]);
+  else if (Math.random() < 0.3) pair = 27 + rnd(7);
+  else pair = fanPick(suits3) * 9 + rnd(9);
+  for (i = 0; i < melds.length; i++) if (!addTiles(melds[i].tiles)) return null;
+  if (!addTiles([pair, pair])) return null;
+  return { melds: melds, pair: pair };
+}
+function genFanScenario(q){
+  var profiles = {
+    1:{ min:1, max:2, maxLines:2, styles:["seq","mix"] }, 2:{ min:1, max:2, maxLines:2, styles:["seq","mix"] },
+    3:{ min:1, max:3, maxLines:3, styles:["seq","mix","trip"] }, 4:{ min:3, max:5, maxLines:4, styles:["trip","flushMix","mix"] },
+    5:{ min:3, max:5, maxLines:4, styles:["flushMix","trip","dragon"] }, 6:{ min:3, max:6, maxLines:5, styles:["flushMix","dragon","trip"] },
+    7:{ min:4, max:8, maxLines:6, styles:["flushSeq","flushMix","dragon"] }, 8:{ min:4, max:9, maxLines:6, styles:["flushMix","dragon","flushSeq"] },
+    9:{ min:5, max:11, maxLines:7, styles:["flushSeq","dragon","flushMix"] }, 10:{ min:6, max:13, maxLines:8, styles:["dragon","flushSeq","flushMix"] }
+  };
+  var prof = profiles[q] || profiles[1];
+  for (var attempt = 0; attempt < 900; attempt++){
+    var relax = attempt > 450 ? 2 : attempt > 200 ? 1 : 0;
+    var built = fanTryBuild(fanPick(prof.styles));
+    if (!built) continue;
+    var melds = built.melds;
+    var openCount = q <= 2 ? 1 + rnd(2) : rnd(3);
+    var order = shuffle(melds.map(function(_, i){ return i; }));
+    var openIdx = {}; order.slice(0, openCount).forEach(function(i){ openIdx[i] = true; });
+    var openMelds = []; var concealedTiles = [built.pair, built.pair];
+    melds.forEach(function(m, i){
+      if (openIdx[i]) openMelds.push({ kind: m.kind === "sequence" ? "chi" : "pong", tiles: m.tiles.slice(), from: 1 + rnd(3) });
+      else concealedTiles = concealedTiles.concat(m.tiles);
+    });
+    var ctx = { seatWind: rnd(4), roundWind: 0, selfDraw: q <= 2 ? false : Math.random() < 0.45, kongReplacement: false, lastTile: q >= 7 && Math.random() < 0.14 };
+    if (q >= 7 && ctx.selfDraw && Math.random() < 0.3){
+      var kongIdx = -1;
+      openMelds.forEach(function(m, i){ if (kongIdx < 0 && m.kind === "pong") kongIdx = i; });
+      if (kongIdx >= 0){
+        var km = openMelds[kongIdx]; var t = km.tiles[0];
+        var total = concealedTiles.concat(openMelds.reduce(function(a,m){ return a.concat(m.tiles); }, [])).filter(function(x){ return x === t; }).length;
+        if (total <= 3){ openMelds[kongIdx] = { kind:"kong", tiles:[t,t,t,t], from: km.from }; ctx.kongReplacement = true; }
+      }
+    }
+    var hand = sortTiles(concealedTiles);
+    var fan = calculateFan(hand, openMelds, ctx);
+    if (!fan || fan.fan === 0) continue;
+    var min = Math.max(1, prof.min - relax), max = prof.max + relax * 2;
+    if (fan.fan < min || fan.fan > max) continue;
+    if (fan.lines.length > prof.maxLines + relax) continue;
+    var winTile = hand[rnd(hand.length)];
+    return { hand: hand, winTile: winTile, openMelds: openMelds, ctx: ctx, fan: fan };
+  }
+  var hand2 = sortTiles([0,1,2,3,4,5,9,10,11,18,19,20,22,22]);
+  var ctx2 = { seatWind:1, roundWind:0, selfDraw:false, kongReplacement:false, lastTile:false };
+  var fan2 = calculateFan(hand2, [], ctx2) || { fan:1, lines:[{ name:"平糊", fan:1 }] };
+  return { hand: hand2, winTile: 20, openMelds: [], ctx: ctx2, fan: fan2 };
+}
+var FAN_LINE_POOL = ["平糊","門前清","自摸","槓上花","海底撈月","河底撈魚","混一色","對對糊","清一色","字一色","小三元","大三元","小四喜","大四喜","門風刻子","圈風刻子","中刻子","發刻子","白刻子"];
+function buildFanQuestion(q){
+  var scenario = genFanScenario(q);
+  var type = q % 2 === 1 ? "total" : "lines";
+  var fan = scenario.fan.fan;
+  var distract = {};
+  [fan-2, fan-1, fan+1, fan+2, fan+3, fan-3, 0, 1, 3, 5, 7, 8, 10, 13].forEach(function(d){ if (d >= 0 && d !== fan) distract[d] = true; });
+  var totalOptions = [fan].concat(shuffle(Object.keys(distract).map(Number)).slice(0, 3)).sort(function(a,b){ return a - b; });
+  var correctLines = scenario.fan.lines.map(function(l){ return l.name; });
+  var wrongLines = shuffle(FAN_LINE_POOL.filter(function(n){ return correctLines.indexOf(n) < 0; })).slice(0, Math.max(3, 7 - correctLines.length));
+  var lineOptions = shuffle(correctLines.concat(wrongLines));
+  return { scenario: scenario, type: type, totalOptions: totalOptions, lineOptions: lineOptions };
+}
+var FAN_CAT_SAY = {
+  start:["計番唔識，食糊都唔識嗌價㗎！","慢慢計，唔好計錯我啲番呀。","番數呢家嘢，差一都唔得㗎。"],
+  correct:["計得咁準，你係咪偷偷哋補咗習？","啱晒！番數王非你莫屬…住。","吓，咁快計到？讓我三分啦。"],
+  wrong:["哈哈，計錯番啦！睇清楚明細啦。","差少少咋，下次計慢啲。","番數唔係靠估㗎，睇下點計啦。"]
+};
+var fanRun = null, fanConfirmQuit = false, fanShowResults = false, fanLine = "", fanFinished = false;
+function startFanQuiz(){
+  clearTimers(); fanConfirmQuit = false; fanShowResults = false; fanFinished = false;
+  fanRun = { q:1, hearts:3, score:0, streak:0, bestStreak:0, correctCount:0, question: buildFanQuestion(1), pickedTotal:null, pickedLines:[], phase:"answering", lastCorrect:null, completed:false };
+  fanLine = fanPick(FAN_CAT_SAY.start);
+  renderFanQuiz();
+  SoundFX.deal();
+}
+function fanFinish(){
+  if (fanFinished) return; fanFinished = true;
+  persist({ fanScore: Math.max(0, fanRun.score), bestStreak: fanRun.bestStreak, finishedGame: true });
+}
+function renderFanQuiz(){
+  clearTimers();
+  var r = fanRun;
+  if (fanShowResults){ renderFanResults(); return; }
+  var cat = CATS[(r.q - 1) % 3];
+  var mood = r.phase === "feedback" ? (r.lastCorrect ? "correct" : "wrong") : "idle";
+  var scenario = r.question.scenario, type = r.question.type;
+  var ctx = scenario.ctx, fan = scenario.fan;
+  var feedback = r.phase === "feedback";
+  var canSubmit = type === "total" ? r.pickedTotal !== null : r.pickedLines.length > 0;
+  var hearts = "";
+  for (var i = 0; i < 5; i++) hearts += '<span style="color:'+(i < r.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
+  var html = '<div class="screen"><div class="wrap pt-safe" style="display:flex;flex:1;flex-direction:column;padding-left:.75rem;padding-right:.75rem"><div style="padding-bottom:0.75rem">'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
+    + '<span class="hud-chip"><span class="font-display" style="font-size:13px;color:var(--gold)">計番訓練</span>·第'+r.q+'/10題</span>'
+    + '<span class="hud-chip" style="letter-spacing:.08em" aria-label="仲有 '+r.hearts+' 個心">'+hearts+'</span>'
+    + '<span class="hud-chip">戰鬥力 <span class="pop-in" style="display:inline-block;font-weight:900;color:var(--gold)">'+r.score.toLocaleString()+'</span></span>'
+    + '<span class="hud-chip" style="font-weight:900;'+(r.streak >= 2 ? "border-color:var(--gold);background:var(--gold);color:#3d2c05" : "")+'">連勝x'+r.streak+'</span>'
+    + '<button type="button" id="fan-quit" class="btn '+(fanConfirmQuit ? "btn-primary" : "btn-ghost")+'" style="margin-left:auto;flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(fanConfirmQuit ? "真係走？" : "離開")+'</button>'
+    + '</div>'
+    + '<div style="display:flex;align-items:center;gap:.5rem;padding:.4rem 0">'
+    + '<div class="cat-bob" style="aspect-ratio:220/185;width:5rem;flex-shrink:0">' + catFaceSVG(cat, mood) + '</div>'
+    + '<div class="card-ivory" style="position:relative;flex:1;padding:.6rem"><div class="speech-arrow-l"></div>'
+    + '<p style="position:relative;margin:0;font-size:11px;font-weight:900;letter-spacing:.05em;color:#9c1414">'+esc(cat.name)+'</p>'
+    + '<p style="position:relative;margin:.1rem 0 0;font-size:15px;font-weight:700;line-height:1.35">'+esc(fanLine)+'</p></div>'
+    + '</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:.4rem" aria-label="食糊情境">'
+    + '<span class="hud-chip">'+(ctx.selfDraw ? "自摸食糊" : "出銃食糊")+'</span>'
+    + '<span class="hud-chip">'+(scenario.openMelds.length === 0 ? "門前清（冇開牌）" : "開咗 "+scenario.openMelds.length+" 組牌")+'</span>'
+    + '<span class="hud-chip">座位風：'+WIND_NAMES[ctx.seatWind]+'</span>'
+    + '<span class="hud-chip">圈風：'+WIND_NAMES[ctx.roundWind]+'</span>'
+    + (ctx.kongReplacement ? '<span class="hud-chip">槓上花</span>' : '')
+    + (ctx.lastTile ? '<span class="hud-chip">'+(ctx.selfDraw ? "海底撈月" : "河底撈魚")+'</span>' : '')
+    + '</div>'
+    + (scenario.openMelds.length > 0
+      ? '<div style="margin-top:.6rem"><p style="margin:0 0 .25rem;font-size:12px;font-weight:700;color:var(--dim)">明牌（開咗出嚟嘅組）</p><div style="display:flex;flex-wrap:wrap;gap:.6rem">'
+        + scenario.openMelds.map(function(m){ return '<div style="display:flex;gap:2px;border-radius:8px;background:rgb(0 0 0 / .25);padding:.25rem">' + m.tiles.map(function(t){ return '<div class="tile" style="width:1.75rem">' + tileFaceSVG(t) + '</div>'; }).join("") + '</div>'; }).join("")
+        + '</div></div>' : '')
+    + '<h2 class="font-display" style="margin:.75rem 0 .25rem;font-size:17px;font-weight:900;color:var(--gold)">呢副牌食糊咗（金圈 = 食糊嗰隻）</h2>'
+    + '<div class="hand-row">'
+    + scenario.hand.map(function(tile, i){
+        var isWin = tile === scenario.winTile && scenario.hand.lastIndexOf(scenario.winTile) === i;
+        return '<div class="tile deal-in '+(isWin ? "tile-last" : "")+'" style="animation-delay:'+(i*18)+'ms">' + tileFaceSVG(tile) + '</div>';
+      }).join("")
+    + '</div>'
+    + '<h2 class="font-display" style="margin:.9rem 0 .4rem;font-size:17px;font-weight:900;color:var(--gold)">'+(type === "total" ? "問題：呢副牌一共幾多番？" : "問題：邊啲番種啱？（揀齊全部）")+'</h2>'
+    + (type === "total"
+      ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem">'
+        + r.question.totalOptions.map(function(n){
+            var picked = r.pickedTotal === n; var isAnswer = n === fan.fan; var cls = "btn-ivory";
+            if (feedback && isAnswer) cls = "btn-gold"; else if (feedback && picked && !isAnswer) cls = "btn-primary"; else if (picked) cls = "btn-gold";
+            return '<button type="button" data-total="'+n+'" '+(feedback ? "disabled" : "")+' aria-pressed="'+picked+'" class="btn '+cls+'" style="padding:.75rem;font-size:20px">'+n+' 番</button>';
+          }).join("") + '</div>'
+      : '<div style="display:flex;flex-wrap:wrap;gap:.4rem">'
+        + r.question.lineOptions.map(function(name){
+            var picked = r.pickedLines.indexOf(name) >= 0;
+            var isAnswer = fan.lines.some(function(l){ return l.name === name; });
+            var cls = "btn-ivory";
+            if (feedback && isAnswer) cls = "btn-gold"; else if (feedback && picked && !isAnswer) cls = "btn-primary"; else if (picked) cls = "btn-gold";
+            return '<button type="button" data-line="'+esc(name)+'" '+(feedback ? "disabled" : "")+' aria-pressed="'+picked+'" class="btn '+cls+'" style="padding:.5rem .9rem;font-size:15px">'+esc(name)+(feedback && isAnswer ? " ✓" : feedback && picked ? " ✗" : "")+'</button>';
+          }).join("") + '</div>')
+    + '<div style="padding:.75rem 0">'
+    + (feedback
+      ? '<div class="pop-in"><div role="status" class="'+(r.lastCorrect ? "feedback-ok" : "feedback-bad")+'" style="padding:.75rem;font-size:14px;font-weight:600;line-height:1.6">'
+        + '<p style="margin:0;font-size:16px;font-weight:900">'+(r.lastCorrect ? "啱晒！呢副牌 "+fan.fan+" 番" : "唔啱呀，呢副牌其實係 "+fan.fan+" 番")+'</p>'
+        + '<ul style="margin:.4rem 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.15rem">'
+        + fan.lines.map(function(l){ return '<li style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem"><span>'+esc(l.name)+'</span><span style="font-weight:900;color:var(--gold)">'+l.fan+' 番</span></li>'; }).join("")
+        + '<li style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;border-top:1px solid rgb(255 255 255 / .25);padding-top:.25rem"><span>合計'+(fan.fan >= 13 ? "（封頂 13 番）" : "")+'</span><span style="font-weight:900;color:var(--gold)">'+fan.fan+' 番</span></li></ul>'
+        + (!r.lastCorrect ? '<p style="margin:.4rem 0 0">'+(r.hearts <= 0 ? "心心用晒喇…睇埋明細，去結算啦。" : "扣 1♥ 同 "+WRONG_PENALTY+" 戰鬥力。記住呢個計法，下一題再嚟！")+'</p>' : '')
+        + (r.lastCorrect && (r.q === 3 || r.q === 8) ? '<p style="margin:.4rem 0 0">過關獎勵：+1♥ 心心！</p>' : '')
+        + '</div><button type="button" id="fan-advance" class="btn btn-primary" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:20px">'+((r.hearts <= 0 || r.completed) ? "睇結算" : "下一題")+'</button></div>'
+      : '<button type="button" id="fan-submit" class="btn btn-primary" style="width:100%;padding:.9rem;font-size:20px" '+(canSubmit ? "" : "disabled")+'>'+(canSubmit ? "OK，就係咁計！" : "揀好答案先撳 OK")+'</button>')
+    + '</div>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("fan-quit").addEventListener("click", function(){
+    if (fanConfirmQuit){ SoundFX.click(); showMenu(); } else { fanConfirmQuit = true; renderFanQuiz(); }
+  });
+  if (!feedback){
+    app.querySelectorAll("[data-total]").forEach(function(b){
+      b.addEventListener("click", function(){ SoundFX.select(); fanRun.pickedTotal = Number(b.getAttribute("data-total")); renderFanQuiz(); });
+    });
+    app.querySelectorAll("[data-line]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var name = b.getAttribute("data-line");
+        var idx = fanRun.pickedLines.indexOf(name);
+        if (idx >= 0) fanRun.pickedLines.splice(idx, 1); else fanRun.pickedLines.push(name);
+        SoundFX.select(); renderFanQuiz();
+      });
+    });
+    var sub = el("fan-submit");
+    if (sub) sub.addEventListener("click", fanSubmit);
+  } else {
+    el("fan-advance").addEventListener("click", fanAdvance);
+    if (r.lastCorrect) later(fanAdvance, 3600);
+  }
+}
+function fanSubmit(){
+  var r = fanRun;
+  if (!r || r.phase !== "answering") return;
+  var q = r.question; var correct = false;
+  if (q.type === "total"){ if (r.pickedTotal === null) return; correct = r.pickedTotal === q.scenario.fan.fan; }
+  else {
+    if (r.pickedLines.length === 0) return;
+    var want = q.scenario.fan.lines.map(function(l){ return l.name; });
+    correct = want.length === r.pickedLines.length && want.every(function(n){ return r.pickedLines.indexOf(n) >= 0; });
+  }
+  var heartLevel = r.q === 3 || r.q === 8;
+  if (correct){
+    var gained = (q.type === "total" ? 150 : 200) + Math.min(r.streak, 10) * 20;
+    var streak = r.streak + 1;
+    r.score += gained; r.streak = streak; r.bestStreak = Math.max(r.bestStreak, streak);
+    r.hearts = Math.min(5, r.hearts + (heartLevel ? 1 : 0));
+    r.correctCount += 1; r.phase = "feedback"; r.lastCorrect = true; r.completed = r.q === 10;
+    fanLine = fanPick(FAN_CAT_SAY.correct);
+    if (heartLevel) SoundFX.heart(); else SoundFX.correct();
+    if (r.completed){ fanFinish(); later(function(){ SoundFX.win(); }, 250); }
+  } else {
+    r.hearts -= 1; r.score = Math.max(0, r.score - WRONG_PENALTY); r.streak = 0;
+    r.phase = "feedback"; r.lastCorrect = false; r.completed = r.q === 10;
+    fanLine = fanPick(FAN_CAT_SAY.wrong);
+    if (r.hearts <= 0 || r.completed) fanFinish();
+    if (r.hearts <= 0) SoundFX.lose(); else SoundFX.wrong();
+  }
+  renderFanQuiz();
+}
+function fanAdvance(){
+  var r = fanRun;
+  if (!r || r.phase !== "feedback") return;
+  fanConfirmQuit = false;
+  if (r.hearts <= 0 || r.completed){ fanShowResults = true; renderFanQuiz(); return; }
+  var q = r.q + 1;
+  r.q = q; r.question = buildFanQuestion(q); r.pickedTotal = null; r.pickedLines = [];
+  r.phase = "answering"; r.lastCorrect = null;
+  fanLine = fanPick(FAN_CAT_SAY.start);
+  renderFanQuiz(); SoundFX.deal();
+}
+function renderFanResults(){
+  var r = fanRun;
+  var cat = CATS[(r.q - 1) % 3];
+  var done = r.completed;
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem;text-align:center">'
+    + '<div class="cat-laugh" style="margin:0 auto;aspect-ratio:220/185;width:11rem">' + catFaceSVG(cat, done ? "levelup" : "gameover") + '</div>'
+    + '<h1 class="font-display" style="margin:1rem 0 0;font-size:30px;font-weight:900;line-height:1.3">'+(done ? "一輪完成！" : "心心用晒喇")+'<span style="display:block;margin-top:.25rem;font-size:36px;letter-spacing:.05em;color:var(--gold)">計番戰鬥力 '+r.score.toLocaleString()+'</span></h1>'
+    + '<p style="margin:.5rem auto 0;max-width:24rem;font-size:16px;font-weight:600;color:var(--dim)">答啱 '+r.correctCount+' / 10 題 · 最長連勝 '+r.bestStreak+(done ? "。番數越計越順，返到枱面唔怕俾貓搵笨！" : "。睇多啲番數明細，下次計過！")+'</p>'
+    + '<button type="button" id="fan-res-restart" class="btn btn-primary" style="margin-top:1.5rem;width:100%;padding:1rem;font-size:24px">再練一輪</button>'
+    + '<button type="button" id="fan-res-menu" class="btn btn-ghost" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:18px">返去主選單</button>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("fan-res-restart").addEventListener("click", function(){ SoundFX.click(); startFanQuiz(); });
+  el("fan-res-menu").addEventListener("click", function(){ SoundFX.click(); showMenu(); });
+}
+/* ---------------- 疊牌挑戰 (stack game) ---------------- */
+var STACK_TILE_W = 118, STACK_TILE_H = 21, STACK_TARGET = 18;
+var STACK_PERFECT_PX = 13, STACK_TILT_PER_PX = 0.045, STACK_TILT_LIMIT = 10, STACK_MISS_PX = 74;
+var STACK_LINES = {
+  start:"手細唔緊要，最緊要夠定！疊到 18 隻就贏我哋啦。",
+  good:["正！呢隻放得靚！","穩如泰山，繼續！","手定到呢…你係咪練過？"],
+  perfect:["PERFECT！正中紅心！","嘩，完美落點，塔都企直返！","呢手勢，貓都自愧不如！"],
+  wobble:["斜啦斜啦…我唔敢睇啦！","喂喂喂，座塔歪咗呀！","小心啲呀，手震就深呼吸先！"],
+  collapsed:"嘩，成座山咁冧落嚟…",
+  success:"18 隻全疊起！手細又點，服未？"
+};
+function stackTileInk(tile){
+  if (tile >= 31) return tile === 31 ? "#c62828" : tile === 32 ? "#1d7a3a" : "#22303a";
+  if (tile >= 27) return "#1e4657";
+  var suit = Math.floor(tile / 9);
+  return suit === 0 ? "#9c1414" : suit === 1 ? "#175c46" : "#2c5f73";
+}
+function sideTileHTML(tile, faceUp){
+  var inner = faceUp
+    ? '<div style="display:flex;align-items:center;justify-content:center;height:'+(STACK_TILE_H-7)+'px;background:linear-gradient(180deg,#fffdf4,#f3ead2)"><span style="font-size:11px;font-weight:900;line-height:1;letter-spacing:.2em;color:'+stackTileInk(tile)+'">'+tileName(tile)+'</span></div>'
+    : '<div style="height:'+(STACK_TILE_H-7)+'px;background-color:#175c46;background-image:repeating-linear-gradient(45deg, rgb(255 255 255 / .16) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .16) 0 1px, transparent 1px 5px), linear-gradient(180deg,#1d7053,#0f4633)"></div>';
+  return '<div aria-hidden="true" style="position:relative;flex-shrink:0;overflow:hidden;width:'+STACK_TILE_W+'px;height:'+STACK_TILE_H+'px;border-radius:5px;border:1px solid #cdbd94;box-shadow:0 2px 4px rgb(0 0 0 / .4)">' + inner + '<div style="height:6px;background:linear-gradient(180deg,#7ba763,#5d8145)"></div></div>';
+}
+var stk = null;
+function startStack(){
+  clearTimers();
+  stk = { stack:[], tilt:0, phase:"aiming", currentTile: rnd(34), falling:null, fallLanded:false, combo:0, perfects:0, score:0, elapsed:0,
+    line: STACK_LINES.start, lastPerfect:false, confirmQuit:false, areaW:340, pos:0, startedAt:null, finished:false };
+  renderStack();
+  requestAnimationFrame(stackMeasure);
+  stackStartOscillation();
+  every(function(){
+    if (stk && stk.startedAt !== null && (stk.phase === "aiming" || stk.phase === "falling")){
+      stk.elapsed = Math.floor((Date.now() - stk.startedAt) / 1000);
+      var e = el("stack-elapsed"); if (e) e.textContent = stk.elapsed + " 秒";
+    }
+  }, 500);
+}
+function stackMeasure(){
+  var area = el("stack-area");
+  if (area) stk.areaW = area.clientWidth;
+}
+function stackAmp(){ return Math.max(60, stk.areaW / 2 - STACK_TILE_W / 2 - 6); }
+function stackSpeed(){ return 1.55 + stk.stack.length * 0.09; }
+function stackStartOscillation(){
+  if (rafId) cancelAnimationFrame(rafId);
+  var t0 = performance.now();
+  var speed = stackSpeed(), amp = stackAmp();
+  function tick(now){
+    if (!stk || stk.phase !== "aiming") { rafId = 0; return; }
+    var t = ((now - t0) / 1000) * speed;
+    var x = Math.sin(t) * amp;
+    stk.pos = x;
+    var mv = el("stack-moving");
+    if (mv) mv.style.transform = "translateX(" + x.toFixed(1) + "px)";
+    rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+function stackEndRun(won){
+  if (!stk || stk.finished) return;
+  stk.finished = true;
+  if (stk.startedAt !== null) stk.elapsed = Math.floor((Date.now() - stk.startedAt) / 1000);
+  persist({ stackTiles: stk.stack.length, stackWin: won });
+}
+function stackDrop(){
+  if (!stk || stk.phase !== "aiming") return;
+  if (stk.startedAt === null) stk.startedAt = Date.now();
+  var offset = stk.pos;
+  var perfect = Math.abs(offset) <= STACK_PERFECT_PX;
+  var missed = Math.abs(offset) > STACK_MISS_PX;
+  var newTilt = perfect ? stk.tilt * 0.5 : stk.tilt + offset * STACK_TILT_PER_PX;
+  var falls = missed || Math.abs(newTilt) >= STACK_TILT_LIMIT;
+  var droppedTile = stk.currentTile;
+  stk.phase = "falling"; stk.falling = { tile: droppedTile, offset: offset }; stk.fallLanded = false;
+  renderStack();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ if (stk) { stk.fallLanded = true; var f = el("stack-falling"); if (f) f.style.top = stackFallTop(); } }); });
+  SoundFX.draw();
+  later(function(){
+    if (!stk) return;
+    if (falls){
+      stk.phase = "collapsed"; stk.tilt = newTilt;
+      stk.line = missed ? "隻牌飛咗出塔外呀！成座塔冧晒落嚟…" : STACK_LINES.collapsed + "（" + CATS[stk.stack.length % 3].name + "笑到碌地）";
+      SoundFX.collapse();
+      stackEndRun(false);
+      renderStack();
+      return;
+    }
+    var gained = 50 + (perfect ? 100 + stk.combo * 20 : 0);
+    var newScore = stk.score + gained + (stk.stack.length + 1 === STACK_TARGET ? 500 : 0);
+    stk.stack.push({ tile: droppedTile, offset: offset });
+    stk.score = newScore; stk.tilt = newTilt; stk.falling = null;
+    if (perfect){
+      stk.perfects += 1; stk.combo += 1; stk.lastPerfect = true;
+      stk.line = fanPick(STACK_LINES.perfect);
+      SoundFX.perfect();
+    } else {
+      stk.combo = 0; stk.lastPerfect = false;
+      stk.line = Math.abs(newTilt) > 6 ? fanPick(STACK_LINES.wobble) : fanPick(STACK_LINES.good);
+      SoundFX.drop(stk.stack.length);
+    }
+    if (stk.stack.length >= STACK_TARGET){
+      stk.phase = "success"; stk.line = STACK_LINES.success;
+      SoundFX.win();
+      stackEndRun(true);
+    } else {
+      stk.currentTile = rnd(34);
+      stk.phase = "aiming";
+    }
+    renderStack();
+    if (stk.phase === "aiming") stackStartOscillation();
+  }, 330);
+}
+function stackFallTop(){
+  var towerTopPx = stk.stack.length * STACK_TILE_H;
+  return "calc(100% - " + (towerTopPx + STACK_TILE_H + 26) + "px)";
+}
+function renderStack(){
+  var s = stk;
+  var activeCat = CATS[s.stack.length % 3];
+  var mood = s.phase === "collapsed" ? "gameover" : s.phase === "success" ? "levelup" : Math.abs(s.tilt) > 6 ? "wrong" : s.lastPerfect ? "correct" : "idle";
+  var over = s.phase === "collapsed" || s.phase === "success";
+  var towerTopPx = s.stack.length * STACK_TILE_H;
+  var html = '<div class="screen screen-fixed"><div class="wrap pt-safe" style="display:flex;min-height:0;flex:1;flex-direction:column;padding-left:.75rem;padding-right:.75rem">'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
+    + '<span class="hud-chip"><span class="font-display" style="font-size:13px;color:var(--gold)">疊牌挑戰</span></span>'
+    + '<span class="hud-chip" style="font-weight:900;color:var(--gold)">已疊 '+s.stack.length+' / '+STACK_TARGET+'</span>'
+    + '<span class="hud-chip">Perfect x'+s.perfects+(s.combo >= 2 ? "（連擊 "+s.combo+"）" : "")+'</span>'
+    + '<span class="hud-chip" id="stack-elapsed">'+s.elapsed+' 秒</span>'
+    + '<span class="hud-chip">戰鬥力 <span style="font-weight:900;color:var(--gold)">'+s.score.toLocaleString()+'</span></span>'
+    + '<button type="button" id="stack-quit" class="btn '+(s.confirmQuit ? "btn-primary" : "btn-ghost")+'" style="margin-left:auto;flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(s.confirmQuit ? "真係走？" : "離枱")+'</button>'
+    + '</div>'
+    + '<div style="display:flex;align-items:center;gap:.5rem;padding:.4rem 0">'
+    + '<div style="display:flex;flex-shrink:0;margin-left:0">'
+    + CATS.map(function(c, i){
+        return '<div class="'+(i === s.stack.length % 3 ? "cat-bob" : "")+'" style="aspect-ratio:220/185;width:3.5rem;margin-left:'+(i === 0 ? "0" : "-0.75rem")+';'+(i === s.stack.length % 3 ? "" : "opacity:.8")+'">' + catFaceSVG(c, i === s.stack.length % 3 ? mood : "idle") + '</div>';
+      }).join("")
+    + '</div>'
+    + '<div class="card-ivory" style="position:relative;flex:1;padding:.6rem"><div class="speech-arrow-l"></div>'
+    + '<p style="position:relative;margin:0;font-size:11px;font-weight:900;letter-spacing:.05em;color:#9c1414">'+esc(activeCat.name)+'</p>'
+    + '<p style="position:relative;margin:.1rem 0 0;font-size:15px;font-weight:700;line-height:1.35">'+esc(s.line)+'</p></div>'
+    + '</div>'
+    + '<div class="panel" style="display:flex;align-items:center;gap:.5rem;padding:.4rem .75rem" aria-label="塔身傾斜 '+s.tilt.toFixed(1)+' 度">'
+    + '<span style="font-size:11px;font-weight:900;letter-spacing:.05em;color:var(--dim)">傾斜</span>'
+    + '<div style="position:relative;height:10px;flex:1;border-radius:999px;background:rgb(0 0 0 / .4)"><div style="position:absolute;left:50%;top:-3px;height:16px;width:2px;transform:translateX(-50%);background:var(--gold)"></div>'
+    + '<div style="position:absolute;top:50%;height:14px;width:14px;transform:translateY(-50%);border-radius:999px;border:1px solid rgb(0 0 0 / .4);transition:all .3s;background:'+(Math.abs(s.tilt) > 6 ? "#f87171" : "#6ee7b7")+';left:calc('+(50 + (s.tilt / STACK_TILT_LIMIT) * 46)+'% - 7px)"></div></div>'
+    + '<span style="min-width:2.5rem;text-align:right;font-size:11px;font-weight:900;color:var(--dim)">'+(s.tilt > 0 ? "右" : s.tilt < 0 ? "左" : "")+Math.abs(s.tilt).toFixed(1)+'°</span>'
+    + '</div>'
+    + '<div id="stack-area" class="panel" role="button" aria-label="撳呢度放牌" style="position:relative;margin-top:.5rem;min-height:0;flex:1;cursor:pointer;touch-action:manipulation;user-select:none;overflow:hidden">'
+    + (s.phase === "aiming"
+      ? '<div style="position:absolute;left:50%;top:8px;z-index:10;transform:translateX(-50%)"><div id="stack-moving" style="display:flex;flex-direction:column;align-items:center;will-change:transform">'
+        + '<div aria-hidden="true" style="margin-bottom:-4px;display:flex;height:28px;width:48px;align-items:flex-end;justify-content:center;border-radius:999px 999px 0 0;background:radial-gradient(ellipse at 50% 100%, #f3d9b8 0 55%, transparent 56%)"><div style="margin-bottom:4px;display:flex;gap:3px"><span style="display:block;height:10px;width:8px;border-radius:999px;background:#e8b98d"></span><span style="display:block;height:10px;width:8px;border-radius:999px;background:#e8b98d"></span><span style="display:block;height:10px;width:8px;border-radius:999px;background:#e8b98d"></span></div></div>'
+        + sideTileHTML(s.currentTile, true)
+        + '</div></div>' : '')
+    + (s.falling
+      ? '<div id="stack-falling" style="position:absolute;left:50%;z-index:10;top:'+(s.fallLanded ? stackFallTop() : "40px")+';transform:translateX(calc(-50% + '+s.falling.offset+'px));transition:top 300ms cubic-bezier(0.5,0,0.9,0.6)">' + sideTileHTML(s.falling.tile, s.stack.length % 2 === 0) + '</div>' : '')
+    + '<div style="position:absolute;bottom:24px;left:50%;top:48px;width:1px;transform:translateX(-50%);background:var(--gold);opacity:.25"></div>'
+    + '<div style="position:absolute;bottom:24px;left:50%;width:'+STACK_TILE_W+'px;height:'+towerTopPx+'px;transform:translateX(-50%) rotate('+s.tilt+'deg);transform-origin:50% 100%;transition:'+(s.phase === "collapsed" ? "transform 500ms ease-in" : "transform 300ms ease")+'">'
+    + s.stack.map(function(p, i){
+        var shift = null;
+        if (s.phase === "collapsed") shift = "translate(" + ((((i * 53) % 90) - 45) * (1 + i * 0.12)).toFixed(1) + "px, " + ((s.stack.length - i) * 7) + "px) rotate(" + (((i * 37) % 70) - 35) + "deg)";
+        return '<div style="position:absolute;left:0;bottom:'+(i * STACK_TILE_H)+'px;transition:transform 700ms;transform:'+(shift || ("translateX(" + p.offset + "px)"))+';'+(shift ? "opacity:.92" : "")+'">' + sideTileHTML(p.tile, i % 2 === 0) + '</div>';
+      }).join("")
+    + '</div>'
+    + '<div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,#5d3d20,#2e1c10)"></div>'
+    + '<div style="position:absolute;left:0;right:0;bottom:24px;height:3px;background:#8a6a3d"></div>'
+    + (s.phase === "aiming" && s.stack.length === 0 ? '<p style="position:absolute;left:0;right:0;top:38%;text-align:center;font-size:14px;font-weight:700;color:var(--dim)">撳任何位置，等隻牌對正塔心先放手！</p>' : '')
+    + '</div>'
+    + '<div style="padding:.6rem 0 .75rem">'
+    + (over
+      ? '<div class="pop-in"><div role="status" class="'+(s.phase === "success" ? "feedback-ok" : "feedback-bad")+'" style="padding:.75rem;font-size:14px;font-weight:600;line-height:1.6">'
+        + '<p style="margin:0;font-size:16px;font-weight:900">'+(s.phase === "success" ? "挑戰成功！18 隻牌全疊起！" : "塔冧咗…疊到第 "+s.stack.length+" 隻")+'</p>'
+        + '<p style="margin:.2rem 0 0">疊到 '+s.stack.length+' / '+STACK_TARGET+' 隻 · Perfect '+s.perfects+' 次 · 用咗 '+s.elapsed+' 秒 · 戰鬥力 '+s.score.toLocaleString()+'</p>'
+        + '<p style="margin:.2rem 0 0">'+(s.phase === "success" ? "三隻貓全部崩潰：手細唔係問題，定先係王道！" : "唔緊要，手細慢慢疊，即刻再試過！")+'</p></div>'
+        + '<div style="margin-top:.6rem;display:flex;gap:.5rem"><button type="button" id="stack-restart" class="btn btn-primary" style="flex:1;padding:.9rem;font-size:20px">即刻再試</button><button type="button" id="stack-menu" class="btn btn-ghost" style="padding:.9rem 1.25rem;font-size:18px">返 Menu</button></div></div>'
+      : '<button type="button" id="stack-drop" class="btn btn-primary" style="width:100%;padding:1rem;font-size:24px">放牌！</button>')
+    + '</div>'
+    + '</div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  stackMeasure();
+  el("stack-quit").addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if (stk.confirmQuit){ SoundFX.click(); showMenu(); } else { stk.confirmQuit = true; renderStack(); if (stk.phase === "aiming") stackStartOscillation(); }
+  });
+  var area = el("stack-area");
+  if (area) area.addEventListener("pointerdown", function(){ stackDrop(); });
+  var dropBtn = el("stack-drop");
+  if (dropBtn) dropBtn.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); stackDrop(); });
+  var rs = el("stack-restart");
+  if (rs) rs.addEventListener("click", function(){ SoundFX.click(); startStack(); });
+  var mn = el("stack-menu");
+  if (mn) mn.addEventListener("click", function(){ SoundFX.click(); showMenu(); });
+}
+/* ---------------- 自由模式 (table game) ---------------- */
+var SEAT_CATS = [null, CATS[0], CATS[1], CATS[2]];
+function seatName(seat){ return seat === 0 ? "你" : SEAT_CATS[seat].name; }
+var tbl = null, tblRule = null, tblSelected = null, tblHint = null, tblConfirmQuit = false;
+function tblClone(){ return JSON.parse(JSON.stringify(tbl)); }
+function tblSeatWind(s, seat){ return (seat - s.dealer + 4) % 4; }
+function tblWinCtx(s, seat, selfDraw){
+  return { seatWind: tblSeatWind(s, seat), roundWind: 0, selfDraw: selfDraw, kongReplacement: s.kongReplacement, lastTile: s.lastTileDraw || s.wall.length === 0 };
+}
+function startTable(tier){
+  clearTimers();
+  tblRule = TABLE_TIERS[tier - 1] || TABLE_TIERS[0];
+  tblSelected = null; tblHint = null; tblConfirmQuit = false;
+  tbl = tblDealRound(1, 0, 0, 0, 0);
+  renderTable();
+}
+function tblDealRound(round, dealer, sessionScore, wins, winStreak){
+  var wall = newWall();
+  var players = [0,1,2,3].map(function(){
+    return { hand: sortTiles(wall.splice(0, 13)), melds: [], discards: [] };
+  });
+  var s = { seq:0, round:round, dealer:dealer, wall:wall, players:players, turn:dealer, phase:"discard",
+    drawnTile:null, kongReplacement:false, lastTileDraw:false, lastDiscard:null, claimQueue:[],
+    message:"第 " + round + " 局，" + seatName(dealer) + "做莊（東）", catMood:"start", moodSeat: dealer === 0 ? 2 : dealer,
+    sessionScore:sessionScore, wins:wins, winStreak:winStreak, result:null };
+  tblDrawTile(s, dealer, false);
+  return s;
+}
+function tblDrawTile(s, seat, kongReplacement){
+  var tile = s.wall.pop();
+  if (tile === undefined){
+    tblFinishRound(s, { winner:-1, fan:null, selfDraw:false, discarder:null, scoreDelta:0 });
+    s.message = "牌牆摸晒，流局！";
+    return false;
+  }
+  var player = s.players[seat];
+  player.hand = sortTiles(player.hand).concat([tile]);
+  s.turn = seat; s.drawnTile = tile; s.kongReplacement = kongReplacement;
+  s.lastTileDraw = s.wall.length === 0;
+  s.phase = seat === 0 ? "discard" : "ai";
+  return true;
+}
+function tblFinishRound(s, result){
+  s.phase = "over"; s.result = result; s.sessionScore += result.scoreDelta;
+  if (result.winner === 0){ s.wins += 1; s.winStreak += 1; s.catMood = "correct"; s.moodSeat = 2; }
+  else if (result.winner > 0){ s.winStreak = 0; s.catMood = "gameover"; s.moodSeat = result.winner; }
+}
+function tblDeclareWin(s, seat, fan, selfDraw, discarder){
+  var base = 200 + fan.fan * 100; var delta = 0;
+  if (seat === 0) delta = base + (selfDraw ? 100 : 0);
+  else if (discarder === 0) delta = -base;
+  else if (selfDraw) delta = -(100 + fan.fan * 50);
+  tblFinishRound(s, { winner:seat, fan:fan, selfDraw:selfDraw, discarder:discarder, scoreDelta:delta });
+  s.message = seat === 0 ? (selfDraw ? "自摸" : "食糊") + "！" + fan.fan + " 番！" : seatName(seat) + (selfDraw ? "自摸" : "食糊") + "，" + fan.fan + " 番！";
+  if (seat === 0) SoundFX.win();
+  else if (discarder === 0 || selfDraw) SoundFX.lose();
+}
+function tblAfterDiscard(s, discarder, tile){
+  s.lastDiscard = { seat: discarder, tile: tile };
+  var queue = []; var playerShortFan = false;
+  for (var offset = 1; offset <= 3; offset++){
+    var seat = (discarder + offset) % 4;
+    var player = s.players[seat];
+    var options = claimOptions(player, tile, offset === 1, tblWinCtx(s, seat, false));
+    if (options.canWin && options.canWin.fan >= tblRule.minFan) queue.push({ seat:seat, kind:"win", options:options });
+    else if (options.canWin && seat === 0) playerShortFan = true;
+    if (options.canKong) queue.push({ seat:seat, kind:"kong", options:options });
+    else if (options.canPong) queue.push({ seat:seat, kind:"pong", options:options });
+    if (options.chiOptions.length > 0) queue.push({ seat:seat, kind:"chi", options:options });
+  }
+  var priority = { win:0, kong:1, pong:1, chi:2 };
+  queue.sort(function(a,b){ return priority[a.kind] - priority[b.kind]; });
+  s.claimQueue = queue;
+  if (playerShortFan && !queue.some(function(q){ return q.seat === 0; })) s.message = "你砌得成，但未夠 " + tblRule.minFan + " 番，食唔到…";
+  tblProcessQueue(s, discarder, tile);
+}
+function tblProcessQueue(s, discarder, tile){
+  while (s.claimQueue.length > 0){
+    var head = s.claimQueue[0];
+    if (head.seat === 0){ s.phase = "claim"; s.turn = 0; return; }
+    var player = s.players[head.seat];
+    var claim = false, chiTiles = null;
+    if (head.kind === "win") claim = true;
+    else if (head.kind === "chi"){
+      for (var i = 0; i < head.options.chiOptions.length; i++){
+        if (aiWantsClaim(player, tile, "chi", head.options.chiOptions[i], tblSeatWind(s, head.seat), 0, tblRule.aiSkill)){ claim = true; chiTiles = head.options.chiOptions[i]; break; }
+      }
+    } else {
+      claim = aiWantsClaim(player, tile, head.kind, null, tblSeatWind(s, head.seat), 0, tblRule.aiSkill);
+    }
+    s.claimQueue.shift();
+    if (claim){ tblApplyClaim(s, head, discarder, tile, chiTiles); return; }
+  }
+  s.claimQueue = []; s.lastDiscard = null;
+  var next = (discarder + 1) % 4;
+  if (tblDrawTile(s, next, false) && next === 0){ s.message = "到你摸牌"; SoundFX.draw(); }
+}
+function tblApplyClaim(s, item, discarder, tile, chiTiles){
+  var player = s.players[item.seat];
+  var from = s.players[discarder];
+  var idx = from.discards.lastIndexOf(tile);
+  if (idx >= 0) from.discards.splice(idx, 1);
+  s.claimQueue = []; s.lastDiscard = null;
+  if (item.kind === "win"){
+    player.hand = sortTiles(player.hand.concat([tile]));
+    if (item.options.canWin) tblDeclareWin(s, item.seat, item.options.canWin, false, discarder);
+    return;
+  }
+  function removeFromHand(t){ var i = player.hand.indexOf(t); if (i >= 0) player.hand.splice(i, 1); }
+  if (item.kind === "chi"){
+    var used = chiTiles || item.options.chiOptions[0] || [];
+    used.forEach(removeFromHand);
+    player.melds.push({ kind:"chi", tiles: sortTiles([tile].concat(used)), from: discarder });
+    s.message = seatName(item.seat) + "：上！";
+    if (item.seat === 0) SoundFX.knock();
+  } else if (item.kind === "pong"){
+    removeFromHand(tile); removeFromHand(tile);
+    player.melds.push({ kind:"pong", tiles:[tile,tile,tile], from: discarder });
+    s.message = seatName(item.seat) + "：碰！";
+    if (item.seat === 0) SoundFX.knock(); else SoundFX.click();
+  } else {
+    removeFromHand(tile); removeFromHand(tile); removeFromHand(tile);
+    player.melds.push({ kind:"kong", tiles:[tile,tile,tile,tile], from: discarder });
+    s.message = seatName(item.seat) + "：槓！補一隻";
+    SoundFX.kong();
+    s.catMood = "start"; s.moodSeat = item.seat === 0 ? 2 : item.seat;
+    tblDrawTile(s, item.seat, true);
+    return;
+  }
+  s.catMood = "start"; s.moodSeat = item.seat === 0 ? 2 : item.seat;
+  s.turn = item.seat; s.drawnTile = null; s.kongReplacement = false; s.lastTileDraw = false;
+  s.phase = item.seat === 0 ? "discard" : "ai";
+}
+function tblDiscardTile(s, seat, tile){
+  var player = s.players[seat];
+  var i = player.hand.indexOf(tile);
+  if (i < 0) return;
+  player.hand.splice(i, 1);
+  player.hand = sortTiles(player.hand);
+  player.discards.push(tile);
+  s.drawnTile = null; s.kongReplacement = false; s.lastTileDraw = false;
+  if (seat !== 0) s.message = seatName(seat) + "打" + tileName(tile);
+  else SoundFX.discard();
+  tblAfterDiscard(s, seat, tile);
+}
+function tblDoSelfKong(s, seat, tile, concealed){
+  var player = s.players[seat];
+  if (concealed){
+    player.hand = player.hand.filter(function(t){ return t !== tile; });
+    player.melds.push({ kind:"concealedKong", tiles:[tile,tile,tile,tile], from:-1 });
+    s.message = seatName(seat) + "：暗槓！補一隻";
+  } else {
+    var i = player.hand.indexOf(tile);
+    if (i >= 0) player.hand.splice(i, 1);
+    for (var j = 0; j < player.melds.length; j++){
+      if (player.melds[j].kind === "pong" && player.melds[j].tiles[0] === tile){ player.melds[j].kind = "addedKong"; player.melds[j].tiles = [tile,tile,tile,tile]; break; }
+    }
+    s.message = seatName(seat) + "：加槓！補一隻";
+  }
+  SoundFX.kong();
+  s.catMood = "start"; s.moodSeat = seat === 0 ? 2 : seat;
+  tblDrawTile(s, seat, true);
+}
+function tblCommit(next){
+  var wasOver = tbl.phase === "over";
+  next.seq += 1;
+  tbl = next; tblSelected = null; tblHint = null;
+  renderTable();
+  if (!wasOver && next.phase === "over" && next.result){
+    persist({ freeScore: Math.max(0, next.sessionScore), bestStreak: next.winStreak, finishedGame: true });
+  }
+  if (next.phase === "ai"){
+    later(function(){
+      if (!tbl || tbl.phase !== "ai") return;
+      tblAiAct();
+    }, 900);
+  }
+}
+function tblAiAct(){
+  var s = tblClone();
+  if (s.phase !== "ai") return;
+  var seat = s.turn;
+  var player = s.players[seat];
+  var fan = calculateFan(player.hand, player.melds, tblWinCtx(s, seat, true));
+  if (fan && fan.fan >= tblRule.minFan){ tblDeclareWin(s, seat, fan, true, null); tblCommit(s); return; }
+  var kongs = selfKongOptions(player);
+  var kongTile = kongs.concealed.length ? kongs.concealed[0] : kongs.added[0];
+  if (kongTile !== undefined && Math.random() < 0.9){ tblDoSelfKong(s, seat, kongTile, kongs.concealed.indexOf(kongTile) >= 0); tblCommit(s); return; }
+  var dangerTiles = [];
+  s.players.forEach(function(p, i){ if (i !== seat && p.melds.length >= 3) dangerTiles = dangerTiles.concat(p.discards); });
+  var advice = chooseDiscard(player, seenCounts(s.players, seat), tblSeatWind(s, seat), 0, tblRule.aiSkill, dangerSetOf(dangerTiles));
+  tblDiscardTile(s, seat, advice.tile);
+  tblCommit(s);
+}
+/* ---- table render helpers ---- */
+function tileBackDiv(w){ return '<div class="tile-back" style="width:'+w+'px"></div>'; }
+function meldRowHTML(melds, w){
+  if (!melds.length) return "";
+  return '<div style="display:flex;flex-wrap:wrap;gap:6px">' + melds.map(function(meld){
+    return '<div style="display:flex;gap:1px" aria-label="'+meld.kind+' '+meld.tiles.map(tileName).join(" ")+'">' + meld.tiles.map(function(t, j){
+      if (meld.kind === "concealedKong" && (j === 0 || j === 3)) return tileBackDiv(w);
+      return '<div class="tile" style="width:'+w+'px">' + tileFaceSVG(t) + '</div>';
+    }).join("") + '</div>';
+  }).join("") + '</div>';
+}
+function discardPoolHTML(tiles, cols, highlightLast, rotate){
+  var tileW = rotate === 0 ? 21 : 14;
+  var rowH = Math.round(tileW * 4 / 3);
+  var gridW = cols * tileW + (cols - 1) * 3;
+  var gridH = 3 * rowH + 2 * 3;
+  if (tiles.length === 0){
+    return rotate === 0 ? '<div aria-hidden="true" style="height:'+rowH+'px"></div>' : '<div aria-hidden="true" style="flex-shrink:0;width:'+gridH+'px;height:'+gridW+'px"></div>';
+  }
+  var shown = tiles.slice(-18);
+  var grid = '<div style="display:grid;justify-content:center;gap:3px;grid-template-columns:repeat('+cols+','+tileW+'px);width:'+gridW+'px" aria-label="打出咗 '+tiles.map(tileName).join("、")+'">'
+    + shown.map(function(t, i){ return '<div class="tile '+(highlightLast && i === shown.length - 1 ? "tile-last" : "")+'" style="width:'+tileW+'px">' + tileFaceSVG(t) + '</div>'; }).join("") + '</div>';
+  if (rotate === 0) return grid;
+  return '<div style="position:relative;flex-shrink:0;width:'+gridH+'px;height:'+gridW+'px"><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate('+rotate+'deg)">' + grid + '</div></div>';
+}
+function opponentHTML(seat, horizontal){
+  var s = tbl;
+  var cat = SEAT_CATS[seat];
+  var player = s.players[seat];
+  var mood = s.moodSeat === seat ? s.catMood : (s.turn === seat && s.phase === "ai" ? "start" : "idle");
+  var isTurn = s.turn === seat && s.phase !== "over";
+  var wind = WIND_NAMES[tblSeatWind(s, seat)];
+  var label = '<span style="font-weight:900">'+esc(cat.name)+'</span><span class="font-display" style="font-weight:900;color:var(--gold)"> '+wind+'</span>' + (s.dealer === seat ? '<span style="color:var(--dim)"> 莊</span>' : '');
+  var backs = "";
+  for (var i = 0; i < player.hand.length; i++) backs += tileBackDiv(horizontal ? 14 : 12);
+  if (horizontal){
+    return '<div class="panel '+(isTurn ? "turn-glow" : "")+'" style="margin-top:.4rem;display:flex;align-items:center;gap:.6rem;padding:.4rem .6rem">'
+      + '<div style="aspect-ratio:220/185;width:3.5rem;flex-shrink:0">' + catFaceSVG(cat, mood) + '</div>'
+      + '<div style="min-width:0;flex:1"><p style="margin:0;font-size:14px;line-height:1.3">'+label+(isTurn ? '<span style="font-size:12px;font-weight:700;color:var(--gold)"> 諗緊…</span>' : '')+'</p>'
+      + '<div style="margin-top:.25rem;display:flex;gap:2px" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻牌">'+backs+'</div></div>'
+      + meldRowHTML(player.melds, 18) + '</div>';
+  }
+  return '<div class="panel '+(isTurn ? "turn-glow" : "")+'" style="position:relative;display:flex;width:17.5%;flex-shrink:0;flex-direction:column;align-items:center;gap:.25rem;overflow:hidden;padding:.5rem .25rem">'
+    + '<div style="aspect-ratio:220/185;width:100%;max-width:56px">' + catFaceSVG(cat, mood) + '</div>'
+    + '<p style="margin:0;text-align:center;font-size:12px;line-height:1.3">'+label+'</p>'
+    + (isTurn ? '<p style="margin:0;font-size:11px;font-weight:700;line-height:1;color:var(--gold)">諗緊…</p>' : '')
+    + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻牌">'+backs+'</div>'
+    + '<div style="margin-top:.1rem;display:flex;justify-content:center">'+meldRowHTML(player.melds, 12)+'</div>'
+    + '<span aria-hidden="true" class="font-display" style="pointer-events:none;margin-top:auto;user-select:none;font-size:48px;font-weight:900;line-height:1;color:rgb(212 175 55 / .13)">'+wind+'</span>'
+    + '</div>';
+}
+function tblResultHTML(){
+  var s = tbl, result = s.result;
+  var winner = result.winner;
+  var winnerPlayer = winner >= 0 ? s.players[winner] : null;
+  var html = '<div class="card-ivory pop-in" style="padding:.75rem">'
+    + '<p class="font-display" style="margin:0;text-align:center;font-size:22px;font-weight:900">'
+    + (winner === -1 ? "流局" : winner === 0 ? (result.selfDraw ? "自摸" : "食糊") + "！你贏咗 " + (result.fan ? result.fan.fan : 0) + " 番" : seatName(winner) + (result.selfDraw ? "自摸" : "食糊") + "，" + (result.fan ? result.fan.fan : 0) + " 番")
+    + '</p>';
+  if (winnerPlayer){
+    html += '<div style="margin-top:.5rem;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:.5rem"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px">'
+      + winnerPlayer.hand.map(function(t){ return '<div class="tile" style="width:1.25rem">' + tileFaceSVG(t) + '</div>'; }).join("")
+      + '</div>' + meldRowHTML(winnerPlayer.melds, 20) + '</div>';
+  }
+  if (result.fan && result.fan.lines.length){
+    html += '<p style="margin:.5rem 0 0;text-align:center;font-size:14px;font-weight:700;color:#5b4a2a">'
+      + result.fan.lines.map(function(l){ return l.name + " " + l.fan + "番"; }).join("　+　")
+      + (result.discarder !== null && result.discarder >= 0 ? "　·　" + seatName(result.discarder) + "出銃" : "") + '</p>';
+  }
+  html += '<p style="margin:.25rem 0 0;text-align:center;font-size:14px;font-weight:900">'
+    + (result.scoreDelta > 0 ? "戰鬥力 +" + result.scoreDelta : result.scoreDelta < 0 ? "戰鬥力 " + result.scoreDelta : "戰鬥力不變")
+    + '<span style="color:#8a7a55">　·　贏咗 ' + s.wins + ' 局</span></p>'
+    + '<div style="margin-top:.6rem;display:flex;gap:.5rem"><button type="button" id="tbl-next" class="btn btn-primary" style="flex:1;padding:.75rem;font-size:20px">下一局</button><button type="button" id="tbl-exit2" class="btn btn-ivory" style="padding:.75rem 1.25rem;font-size:18px">離枱</button></div></div>';
+  return html;
+}
+function renderTable(){
+  clearTimers();
+  var s = tbl, rule = tblRule;
+  var me = s.players[0];
+  var myFan = (s.phase === "discard" && s.turn === 0) ? calculateFan(me.hand, me.melds, tblWinCtx(s, 0, true)) : null;
+  var myKongs = (s.phase === "discard" && s.turn === 0) ? selfKongOptions(me) : { concealed:[], added:[] };
+  var myShanten = shanten(me.hand, me.melds.length);
+  var myWaits = (myShanten === 0 && me.hand.length % 3 === 1) ? waitsFor(me.hand, seenCounts(s.players, 0)) : [];
+  var myClaimOptions = null;
+  if (s.phase === "claim" && s.lastDiscard){
+    var mine = s.claimQueue.filter(function(q){ return q.seat === 0; });
+    if (mine.length) myClaimOptions = mine[0].options;
+  }
+  var windLabel = function(seat){ return WIND_NAMES[tblSeatWind(s, seat)]; };
+  var html = '<div class="screen screen-fixed"><div class="wrap wrap-wide pt-safe" style="display:flex;min-height:0;flex:1;flex-direction:column;padding-left:.5rem;padding-right:.5rem">'
+    + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
+    + '<span class="hud-chip hud-chip-tight"><span class="font-display" style="font-size:12px;color:var(--gold)">'+rule.name+'</span><span style="color:var(--dim)">'+rule.minFan+'番起糊</span></span>'
+    + '<span class="hud-chip hud-chip-tight">東圈·第'+s.round+'局</span>'
+    + '<span class="hud-chip hud-chip-tight">戰鬥力 <span style="font-weight:900;color:var(--gold)">'+s.sessionScore.toLocaleString()+'</span></span>'
+    + '<span style="margin-left:auto">' + soundBtnHTML() + '</span>'
+    + '<button type="button" id="tbl-quit" class="btn '+(tblConfirmQuit ? "btn-primary" : "btn-ghost")+'" style="flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(tblConfirmQuit ? "真係走？" : "離枱")+'</button>'
+    + '</div>'
+    + opponentHTML(2, true)
+    + '<div style="display:flex;min-height:0;flex:1;gap:.4rem;margin-top:.4rem">'
+    + opponentHTML(3, false)
+    + '<div class="panel" style="position:relative;display:flex;min-width:0;flex:1;flex-direction:column;align-items:center;overflow:hidden;padding:.5rem .4rem">'
+    + '<div aria-hidden="true" style="pointer-events:none;position:absolute;left:50%;top:50%;height:15rem;width:15rem;transform:translate(-50%,-50%);border-radius:999px;border:1px solid rgb(212 175 55 / .14)"></div>'
+    + '<div aria-hidden="true" style="pointer-events:none;position:absolute;left:50%;top:50%;height:11rem;width:11rem;transform:translate(-50%,-50%);border-radius:999px;border:1px solid rgb(212 175 55 / .1)"></div>'
+    + '<p role="status" style="position:relative;margin:0;text-align:center;font-size:16px;font-weight:900;line-height:1.4">'+esc(s.message)+'</p>'
+    + '<div style="position:relative;display:flex;min-height:0;width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.25rem 0">'
+    + discardPoolHTML(s.players[2].discards, 6, s.lastDiscard && s.lastDiscard.seat === 2, 0)
+    + '<div style="display:flex;width:100%;align-items:center;justify-content:center;gap:.25rem">'
+    + discardPoolHTML(s.players[3].discards, 6, s.lastDiscard && s.lastDiscard.seat === 3, -90)
+    + '<div style="display:flex;flex-shrink:0;flex-direction:column;align-items:center;gap:.25rem">'
+    + '<div class="compass" style="display:flex;height:3.5rem;width:3.5rem;flex-direction:column;align-items:center;justify-content:center;border-radius:999px"><span class="font-display" style="font-size:20px;font-weight:900;line-height:1;color:var(--gold)">東</span><span style="margin-top:2px;font-size:10px;font-weight:700;line-height:1;color:var(--dim)">剩 '+s.wall.length+' 隻</span></div>'
+    + (s.lastDiscard && s.phase !== "over"
+      ? '<div class="tile tile-last discard-pop" style="width:2.25rem">' + tileFaceSVG(s.lastDiscard.tile) + '</div>'
+      : '<p style="margin:0;text-align:center;font-size:11px;font-weight:700;line-height:1.3;color:var(--dim)">'+(s.phase === "over" ? "本局結束" : "輪到" + seatName(s.turn))+'</p>')
+    + '</div>'
+    + discardPoolHTML(s.players[1].discards, 6, s.lastDiscard && s.lastDiscard.seat === 1, 90)
+    + '</div>'
+    + discardPoolHTML(me.discards, 6, s.lastDiscard && s.lastDiscard.seat === 0, 0)
+    + '</div>'
+    + '<p style="position:relative;margin:0;text-align:center;font-size:12px;font-weight:600;color:var(--dim)">'
+    + (s.phase === "discard" && s.turn === 0 ? "撳一隻牌揀定，再撳多次打出" : s.phase === "claim" ? seatName(s.lastDiscard.seat) + "打" + tileName(s.lastDiscard.tile) + "，你要唔要？" : s.phase === "ai" ? "輪到" + seatName(s.turn) + "諗緊…" : "")
+    + '</p></div>'
+    + opponentHTML(1, false)
+    + '</div>'
+    + '<div style="margin-top:.4rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem">'
+    + '<span class="hud-chip '+(s.turn === 0 && s.phase !== "over" ? "turn-glow" : "")+'"><span class="font-display" style="font-size:13px;font-weight:900;color:var(--gold)">你 · '+windLabel(0)+'</span>' + (s.dealer === 0 ? '<span style="color:var(--dim)">莊家</span>' : '') + '</span>'
+    + '<p style="margin:0;text-align:right;font-size:12px;font-weight:700;color:var(--dim)">'+(myShanten < 0 ? "砌好晒！" : myShanten === 0 && me.hand.length % 3 === 1 ? "聽牌！" : myShanten + " 向聽")+'</p>'
+    + '</div>'
+    + (me.melds.length ? '<div style="margin-top:.25rem;display:flex;justify-content:flex-end" aria-label="你嘅明牌">' + meldRowHTML(me.melds, 18) + '</div>' : '')
+    + (myWaits.length
+      ? '<div style="margin-top:.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:12px;font-weight:700"><span style="color:var(--gold)">聽：</span>'
+        + myWaits.map(function(t){
+            var fan = calculateFan(sortTiles(me.hand.concat([t])), me.melds, { seatWind: tblWinCtx(s, 0, false).seatWind, roundWind: 0, selfDraw:false, kongReplacement:false, lastTile: tblWinCtx(s, 0, false).lastTile });
+            var enough = (fan ? fan.fan : 0) >= rule.minFan;
+            return '<span style="display:flex;align-items:center;gap:.25rem;border-radius:999px;border:1px solid '+(enough ? "rgb(110 231 183 / .5)" : "rgb(252 165 165 / .4)")+';background:'+(enough ? "rgb(2 44 34 / .7)" : "rgb(69 10 10 / .7)")+';color:'+(enough ? "#d1fae5" : "#fee2e2")+';padding:.15rem .4rem"><span class="tile" style="width:1rem">' + tileFaceSVG(t) + '</span>' + tileName(t) + " " + (fan ? fan.fan : 0) + "番" + (enough ? "" : "（未夠）") + '</span>';
+          }).join("") + '</div>' : '')
+    + '<div class="hand-row" style="margin-top:.4rem" role="group" aria-label="你嘅手牌">'
+    + me.hand.map(function(tile, i){
+        var isDrawn = s.turn === 0 && s.phase === "discard" && tile === s.drawnTile && i === me.hand.lastIndexOf(tile);
+        var isSelected = tblSelected === i;
+        var isHint = tblHint === tile && s.phase === "discard";
+        return '<button type="button" data-hand="'+i+'" '+(s.phase !== "discard" || s.turn !== 0 ? "disabled" : "")+' aria-label="'+tileName(tile)+(isSelected ? "，再撳打出" : "")+'" aria-pressed="'+isSelected+'" class="tile '+(isSelected ? "tile-sel" : "")+' '+(isHint && !isSelected ? "tile-hint" : "")+'" style="max-width:2.25rem;transition:transform .15s;z-index:'+(isSelected ? 20 : i)+';'+(isDrawn ? "margin-left:.25rem;" : "")+(isSelected ? "transform:translateY(-12px);" : isHint ? "transform:translateY(-6px);" : "")+'">' + tileFaceSVG(tile) + '</button>';
+      }).join("")
+    + '</div>'
+    + '<div style="padding:.6rem 0 .75rem">'
+    + (s.phase === "over" && s.result
+      ? tblResultHTML()
+      : s.phase === "claim" && myClaimOptions
+        ? '<div style="display:flex;flex-wrap:wrap;gap:.5rem">'
+          + (myClaimOptions.canWin && myClaimOptions.canWin.fan >= rule.minFan ? '<button type="button" id="cl-win" class="btn btn-primary" style="flex:1;padding:.75rem;font-size:20px">食糊！'+myClaimOptions.canWin.fan+'番</button>' : '')
+          + (myClaimOptions.canKong ? '<button type="button" id="cl-kong" class="btn btn-gold" style="flex:1;padding:.75rem;font-size:20px">槓</button>' : '')
+          + (myClaimOptions.canPong && !myClaimOptions.canKong ? '<button type="button" id="cl-pong" class="btn btn-gold" style="flex:1;padding:.75rem;font-size:20px">碰</button>' : '')
+          + myClaimOptions.chiOptions.map(function(opt, oi){
+              return '<button type="button" data-chi="'+oi+'" aria-label="上，用'+opt.map(tileName).join("同")+'" class="btn btn-teal" style="flex:1;padding:.5rem;font-size:18px">上' + opt.map(function(t){ return '<span class="tile" style="width:1.5rem">' + tileFaceSVG(t) + '</span>'; }).join("") + '</button>';
+            }).join("")
+          + '<button type="button" id="cl-pass" class="btn btn-ghost" style="flex:1;padding:.75rem;font-size:20px">過</button></div>'
+        : s.phase === "discard" && s.turn === 0
+          ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem">'
+            + (myFan && myFan.fan >= rule.minFan ? '<button type="button" id="tbl-selfwin" class="btn btn-primary" style="flex:1;padding:.75rem;font-size:20px">自摸！'+myFan.fan+'番</button>' : '')
+            + (myFan && myFan.fan < rule.minFan ? '<p style="margin:0;width:100%;text-align:center;font-size:14px;font-weight:700;color:#fcd34d">砌好晒但得 '+myFan.fan+' 番，未夠 '+rule.minFan+' 番，唔食得住，要打一隻出去…</p>' : '')
+            + myKongs.concealed.map(function(t){ return '<button type="button" data-kong="c'+t+'" class="btn btn-gold" style="padding:.75rem 1rem;font-size:18px">暗槓'+tileName(t)+'</button>'; }).join("")
+            + myKongs.added.map(function(t){ return '<button type="button" data-kong="a'+t+'" class="btn btn-gold" style="padding:.75rem 1rem;font-size:18px">加槓'+tileName(t)+'</button>'; }).join("")
+            + '<button type="button" id="tbl-hint" class="btn btn-ghost" style="padding:.75rem 1rem;font-size:18px">提示打邊隻</button>'
+            + '<p style="margin:0;flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--dim)">'+(tblSelected !== null ? "打"+tileName(me.hand[tblSelected])+"？再撳多次確認" : "揀一隻牌打出")+'</p></div>'
+          : '<p style="margin:0;padding:.75rem 0;text-align:center;font-size:16px;font-weight:700;color:var(--dim)">等'+seatName(s.turn)+'打牌…</p>')
+    + '</div>'
+    + '</div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  bindSoundBtn();
+  el("tbl-quit").addEventListener("click", function(){
+    if (tblConfirmQuit){ SoundFX.click(); showMenu(); } else { tblConfirmQuit = true; renderTable(); }
+  });
+  app.querySelectorAll("[data-hand]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = Number(b.getAttribute("data-hand"));
+      if (tblSelected === i){
+        var st = tblClone();
+        if (st.phase !== "discard" || st.turn !== 0) return;
+        var tile = st.players[0].hand[i];
+        if (tile === undefined) return;
+        tblDiscardTile(st, 0, tile);
+        tblCommit(st);
+      } else { tblSelected = i; SoundFX.select(); renderTable(); }
+    });
+  });
+  var bind = function(id, fn){ var e = el(id); if (e) e.addEventListener("click", fn); };
+  bind("cl-win", function(){ tblPlayerClaim("win"); });
+  bind("cl-kong", function(){ tblPlayerClaim("kong"); });
+  bind("cl-pong", function(){ tblPlayerClaim("pong"); });
+  bind("cl-pass", function(){
+    var st = tblClone();
+    if (st.phase !== "claim" || !st.lastDiscard) return;
+    var d = st.lastDiscard;
+    st.claimQueue = st.claimQueue.filter(function(q){ return q.seat !== 0; });
+    st.message = "過";
+    tblProcessQueue(st, d.seat, d.tile);
+    tblCommit(st);
+  });
+  app.querySelectorAll("[data-chi]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var oi = Number(b.getAttribute("data-chi"));
+      var mine = tbl.claimQueue.filter(function(q){ return q.seat === 0; });
+      var opts = mine.length ? mine[0].options : null;
+      tblPlayerClaim("chi", opts ? opts.chiOptions[oi] : null);
+    });
+  });
+  bind("tbl-selfwin", function(){
+    var st = tblClone();
+    var fan = calculateFan(st.players[0].hand, st.players[0].melds, tblWinCtx(st, 0, true));
+    if (fan && fan.fan >= tblRule.minFan){ tblDeclareWin(st, 0, fan, true, null); tblCommit(st); }
+  });
+  app.querySelectorAll("[data-kong]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-kong");
+      var st = tblClone();
+      if (st.phase !== "discard" || st.turn !== 0) return;
+      tblDoSelfKong(st, 0, Number(v.slice(1)), v.charAt(0) === "c");
+      tblCommit(st);
+    });
+  });
+  bind("tbl-hint", function(){
+    var dangerTiles = [];
+    tbl.players.forEach(function(p, i){ if (i !== 0 && p.melds.length >= 3) dangerTiles = dangerTiles.concat(p.discards); });
+    var advice = chooseDiscard(me, seenCounts(tbl.players, 0), tblSeatWind(tbl, 0), 0, 1, dangerSetOf(dangerTiles));
+    tblHint = advice.tile; tblSelected = me.hand.indexOf(advice.tile);
+    SoundFX.select();
+    renderTable();
+  });
+  bind("tbl-next", function(){
+    var st = tbl;
+    var dealerStays = !st.result || st.result.winner === st.dealer || st.result.winner === -1;
+    var dealer = dealerStays ? st.dealer : (st.dealer + 1) % 4;
+    var fresh = tblDealRound(st.round + 1, dealer, st.sessionScore, st.wins, st.winStreak);
+    fresh.seq = st.seq;
+    SoundFX.deal();
+    tblCommit(fresh);
+  });
+  bind("tbl-exit2", function(){ SoundFX.click(); showMenu(); });
+  if (s.phase === "ai"){
+    later(function(){ if (tbl && tbl.phase === "ai") tblAiAct(); }, 900);
+  }
+}
+function tblPlayerClaim(kind, chiTiles){
+  var st = tblClone();
+  if (st.phase !== "claim" || !st.lastDiscard) return;
+  var item = null;
+  st.claimQueue.forEach(function(q){ if (!item && q.seat === 0 && q.kind === kind) item = q; });
+  if (!item) return;
+  if (kind === "win") SoundFX.win();
+  tblApplyClaim(st, item, st.lastDiscard.seat, st.lastDiscard.tile, chiTiles || null);
+  tblCommit(st);
+}
+
+/* ---------------- boot ---------------- */
+initAuth();
+showMenu();
+</script>
+  </body>
+</html>
