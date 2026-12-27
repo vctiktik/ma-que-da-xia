@@ -726,23 +726,31 @@ function bamboo(x, y, c, h, w, rot, sw){
     + '<line x1="'+x+'" y1="'+(top + 2.5)+'" x2="'+x+'" y2="'+(top + h - 2.5)+'" stroke="'+c+'" stroke-width="'+(sw ? 1.4 : 1)+'" opacity="0.55"/></g>';
   return rot ? '<g transform="rotate('+rot+' '+x+' '+y+')">' + g + '</g>' : g;
 }
-/* 八索：正確傳統款式 — 成隻牌只有 8 枝竹：四角各一枝直竹（左上、左下、右上、右下），
-   中間 4 枝斜竹組成沙漏／蝴蝶形：上半兩枝由左、右向中間斜上，喺正中間頂點相遇（∧ 形）；
-   下半兩枝由左、右向中間斜落，喺正中間低點相遇（V 形），左右兩端接住直竹內側。
-   全部深綠 #14532d、竹枝粗身（線寬 2.7）、竹節清楚，細牌都一眼認得出沙漏形 */
+/* 八索中間斜竹專用：素面竹枝 — 淨係淺底＋深綠邊，冇竹節弧線、冇中線，
+   斜放都唔會睇到變繩結／鏈環，係成隻八索最乾淨嘅畫法 */
+function bambooPlain(x, y, c, h, w, rot, sw){
+  var g = '<rect x="'+(x - w/2)+'" y="'+(y - h/2)+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="#ecf5ec" stroke="'+c+'" stroke-width="'+sw+'"/>';
+  return rot ? '<g transform="rotate('+rot+' '+x+' '+y+')">' + g + '</g>' : g;
+}
+/* 八索：乾淨通透款 — 成隻牌只有 8 枝竹，竹枝收幼（線寬 2.0）：
+   四角各一枝直竹（連竹節），同中間斜竹之間留清楚間距；
+   中間 4 枝素面斜竹組成簡潔沙漏：上兩枝只喺頂點 (30,30) 相遇成 ∧，
+   下兩枝只喺低點 (30,60) 相遇成 V，∧ 同 V 之間留橫向空隙，
+   冇交叉、冇編織、冇繩結，大牌細牌都一眼認得出 */
 function bamboo8(){
   var G8 = "#14532d";
   var s = "<g>";
   /* 四角直竹 ×4 */
-  s += bamboo(16, 20, G8, 24, 10, 0, 2.7);
-  s += bamboo(44, 20, G8, 24, 10, 0, 2.7);
-  s += bamboo(16, 60, G8, 24, 10, 0, 2.7);
-  s += bamboo(44, 60, G8, 24, 10, 0, 2.7);
-  /* 中間沙漏斜竹 ×4：上 ∧（頂點約 (30,25)）、下 V（低點約 (30,55)），兩端掂住直竹內側 */
-  s += bamboo(25.3, 34, G8, 21, 10, 34, 2.7);
-  s += bamboo(34.7, 34, G8, 21, 10, -34, 2.7);
-  s += bamboo(25.3, 46, G8, 21, 10, -34, 2.7);
-  s += bamboo(34.7, 46, G8, 21, 10, 34, 2.7);
+  s += bamboo(15, 17, G8, 19, 9, 0, 2.0);
+  s += bamboo(45, 17, G8, 19, 9, 0, 2.0);
+  s += bamboo(15, 63, G8, 19, 9, 0, 2.0);
+  s += bamboo(45, 63, G8, 19, 9, 0, 2.0);
+  /* 中間沙漏：上 ∧（兩枝素面斜竹只喺頂點 (30,30) 相遇） */
+  s += bambooPlain(25.25, 35.5, G8, 15, 7.5, 41, 2.0);
+  s += bambooPlain(34.75, 35.5, G8, 15, 7.5, -41, 2.0);
+  /* 中間沙漏：下 V（兩枝只喺低點 (30,60) 相遇），同 ∧ 之間留橫向空隙 */
+  s += bambooPlain(25.25, 54.5, G8, 15, 7.5, -41, 2.0);
+  s += bambooPlain(34.75, 54.5, G8, 15, 7.5, 41, 2.0);
   return s + "</g>";
 }
 function birdOne(){
@@ -1504,8 +1512,8 @@ function showMenu(){
     + '<div class="panel" style="margin-top:1.5rem;padding:1rem;font-size:14px;line-height:1.6"><h2 class="font-display" style="margin:0 0 .4rem;font-size:18px;font-weight:900;color:var(--gold)">點玩？</h2>'
     + '<ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.25rem">'
     + '<li><b>自由模式</b>：真香港麻雀開枱，136 隻牌，你對三隻貓；開枱前揀 0／1／3 番起糊</li>'
-    + '<li><b>叫胡練習</b>：13 隻手牌揀齊全部叫胡牌，10 題一輪，3 個心，過第 3／8 題加心</li>'
-    + '<li><b>計番訓練</b>：睇住食糊牌計番，揀番數或者揀番種；答錯出完整番數明細教你計</li>'
+    + '<li><b>叫胡練習</b>：13 隻手牌揀齊全部叫胡牌，最多 10 題一輪（玩到第 5 題可以揀結算定繼續），得 3 個心，答錯扣心</li>'
+    + '<li><b>計番訓練</b>：睇住食糊牌計番，揀番數或者揀番種；最多 10 題一輪（第 5 題後可揀結算），得 3 個心；答錯出完整番數明細教你計</li>'
     + '<li><b>疊牌挑戰</b>：撳掣放牌疊塔，疊滿 18 隻為贏；放歪會越疊越斜，斜得太勁成座冧</li>'
     + '<li>四個模式嘅最佳紀錄會分開保存；撳左上角「玩家紀錄」登入帳戶，紀錄會同步去雲端，換機都攞得返</li>'
     + '<li>每日登入 +500 分；贏牌、答啱練習、疊起牌都會賺分升等級，輸咗會扣分，分數可以跌到負數㗎</li>'
@@ -1643,14 +1651,14 @@ function quizStage(q){
   if (q <= 9) return { tier:3, genLevel:[3,6,9][q-7], label:"高手過招" };
   return { tier:4, genLevel:5, label:"宗師決戰" };
 }
-var quiz = null, quizConfirmQuit = false;
+var quiz = null, quizConfirmQuit = false, quizShowCheckpoint = false;
 function names(tiles){ return tiles.map(tileName).join("、"); }
 function startQuiz(){
-  clearTimers(); quizConfirmQuit = false;
+  clearTimers(); quizConfirmQuit = false; quizShowCheckpoint = false;
   var stage = quizStage(1);
   quiz = { tier:stage.tier, level:1, hearts:3, score:0, streak:0, bestStreak:0, correctCount:0, answeredCount:0,
     question: generateQuestion(stage.tier, stage.genLevel), selected:[], phase:"answering", result:null,
-    mood:"start", line: pickLine("start"), completed:false, prevBest: progress.bestScore };
+    mood:"start", line: pickLine("start"), completed:false, checkpointDone:false, settled:false, prevBest: progress.bestScore };
   renderQuiz();
   SoundFX.deal();
 }
@@ -1665,11 +1673,11 @@ function renderQuiz(){
   var feedback = g.phase === "feedback" && g.result;
   var optionCols = g.question.options.length <= 6 ? 6 : g.question.options.length === 8 ? 4 : g.question.options.length === 10 ? 5 : 6;
   var hearts = "";
-  for (var i = 0; i < 5; i++) hearts += '<span style="color:'+(i < g.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
+  for (var i = 0; i < 3; i++) hearts += '<span style="color:'+(i < g.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
   var html = '<div class="screen screen-fixed"><div class="wrap pt-safe" style="display:flex;min-height:0;flex:1;flex-direction:column;padding-left:.75rem;padding-right:.75rem">'
     + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
     + '<span class="hud-chip"><span class="font-display" style="font-size:13px;color:var(--gold)">叫胡練習</span>·第'+g.level+'/10題（'+quizStage(g.level).label+'）</span>'
-    + '<span class="hud-chip" style="position:relative;letter-spacing:.08em" aria-label="仲有 '+g.hearts+' 個心">'+hearts+(feedback && g.result.heartGained ? '<span class="heart-float" style="position:absolute;top:-4px;right:4px;font-size:18px;font-weight:900;color:#fca5a5">+1♥</span>' : '')+'</span>'
+    + '<span class="hud-chip" style="letter-spacing:.08em" aria-label="仲有 '+g.hearts+' 個心">'+hearts+'</span>'
     + '<span class="hud-chip">戰鬥力 <span class="pop-in" style="display:inline-block;font-weight:900;color:var(--gold)">'+g.score.toLocaleString()+'</span></span>'
     + '<span class="hud-chip" style="font-weight:900;'+(g.streak >= 2 ? "border-color:var(--gold);background:var(--gold);color:#3d2c05" : "")+'" aria-label="連勝 '+g.streak+'">連勝x'+g.streak+'</span>'
     + '<button type="button" id="quiz-quit" class="btn '+(quizConfirmQuit ? "btn-primary" : "btn-ghost")+'" style="margin-left:auto;flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(quizConfirmQuit ? "真係投降？" : "投降")+'</button>'
@@ -1703,8 +1711,6 @@ function renderQuiz(){
       ? '<div class="pop-in"><div role="status" class="'+(g.result.correct ? "feedback-ok" : "feedback-bad")+'" style="padding:.75rem;font-size:14px;font-weight:600;line-height:1.6">'
         + (g.result.correct
           ? '<p style="margin:0;font-size:16px;font-weight:900">啱晒！聽 '+names(g.question.waits)+'　+'+g.result.gained+' 戰鬥力</p>'
-            + (g.result.heartGained ? '<p style="margin:.2rem 0 0">過關獎勵：+1♥ 心心！</p>' : '')
-            + (g.result.heartFull ? '<p style="margin:.2rem 0 0">過關獎勵本來加心，不過心心已經滿晒（5 心）！</p>' : '')
             + (g.completed ? '<p style="margin:.2rem 0 0">十題全部過關，一輪完成！貓俠都要俾返個服字你！</p>' : '')
           : '<p style="margin:0;font-size:16px;font-weight:900">唔啱呀…正確聽牌係：'+names(g.question.waits)+'</p>'
             + (g.result.missed.length ? '<p style="margin:.2rem 0 0">漏咗揀：'+names(g.result.missed)+'</p>' : '')
@@ -1752,24 +1758,22 @@ function quizSubmit(){
   if (correct){
     var gained = scoreFor(g.tier, waits.length, g.streak);
     var streak = g.streak + 1;
-    var heartLevel = g.level % 5 === 3;
-    var heartGained = heartLevel && g.hearts < 5;
     var completed = g.level === 10;
-    var mood = completed ? "levelup" : heartGained ? "heart" : "correct";
+    var mood = completed ? "levelup" : "correct";
     g.score += gained; g.streak = streak; g.bestStreak = Math.max(g.bestStreak, streak);
     addPoints(10);
-    g.hearts += heartGained ? 1 : 0; g.correctCount += 1; g.answeredCount += 1;
+    g.correctCount += 1; g.answeredCount += 1;
     g.phase = "feedback"; g.mood = mood; g.line = pickLine(mood); g.completed = completed;
-    g.result = { correct:true, gained:gained, missed:[], extra:[], heartGained:heartGained, heartFull: heartLevel && !heartGained, gameOver:false };
+    g.result = { correct:true, gained:gained, missed:[], extra:[], gameOver:false };
     if (completed){ addPoints(100); persist({ score: g.score, bestStreak: g.bestStreak, finishedGame: true }); }
-    if (heartGained) SoundFX.heart(); else SoundFX.correct();
+    SoundFX.correct();
     if (completed) later(function(){ SoundFX.win(); }, 250);
   } else {
     var hearts = g.hearts - 1;
     var gameOver = hearts <= 0;
     g.hearts = hearts; g.score = Math.max(0, g.score - WRONG_PENALTY); g.streak = 0; g.answeredCount += 1;
     g.phase = "feedback"; g.mood = gameOver ? "gameover" : "wrong"; g.line = pickLine(g.mood);
-    g.result = { correct:false, gained:0, missed:missed, extra:extra, heartGained:false, heartFull:false, gameOver:gameOver };
+    g.result = { correct:false, gained:0, missed:missed, extra:extra, gameOver:gameOver };
     if (gameOver){ persist({ score: g.score, bestStreak: g.bestStreak, finishedGame: true }); SoundFX.lose(); }
     else SoundFX.wrong();
   }
@@ -1786,11 +1790,42 @@ function quizAdvance(){
     g.selected = []; g.phase = "answering"; g.result = null; g.mood = "idle"; g.line = pickLine("idle");
     renderQuiz(); SoundFX.deal(); return;
   }
+  if (g.level === 5 && !g.checkpointDone){ quizShowCheckpoint = true; renderQuizCheckpoint(); return; }
+  quizNextQuestion();
+}
+function quizNextQuestion(){
+  var g = quiz;
   var level = g.level + 1; var stage2 = quizStage(level);
   g.tier = stage2.tier; g.level = level;
   g.question = generateQuestion(stage2.tier, stage2.genLevel);
   g.selected = []; g.phase = "answering"; g.result = null; g.mood = "idle"; g.line = pickLine("idle");
   renderQuiz(); SoundFX.deal();
+}
+function renderQuizCheckpoint(){
+  clearTimers();
+  var g = quiz;
+  var cat = catFor(g.tier, g.level);
+  var hearts = "";
+  for (var i = 0; i < 3; i++) hearts += '<span style="color:'+(i < g.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem;text-align:center">'
+    + '<div class="cat-bob" style="margin:0 auto;aspect-ratio:220/185;width:10rem">' + catFaceSVG(cat, "idle") + '</div>'
+    + '<h1 class="font-display" style="margin:1rem 0 0;font-size:28px;font-weight:900;line-height:1.35">玩咗 5 題喇！<span style="display:block;margin-top:.25rem;font-size:20px;color:var(--gold)">仲有 5 題，繼續玩落去？</span></h1>'
+    + '<div style="margin-top:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left">'
+    + '<div class="panel" style="padding:.9rem"><p style="margin:0;font-size:12px;font-weight:700;color:var(--dim)">目前戰鬥力</p><p style="margin:.15rem 0 0;font-size:22px;font-weight:900;color:var(--gold)">'+g.score.toLocaleString()+'</p></div>'
+    + '<div class="panel" style="padding:.9rem"><p style="margin:0;font-size:12px;font-weight:700;color:var(--dim)">剩餘心心</p><p style="margin:.15rem 0 0;font-size:22px;letter-spacing:.08em" aria-label="仲有 '+g.hearts+' 個心">'+hearts+'</p></div>'
+    + '</div>'
+    + '<button type="button" id="quiz-check-continue" class="btn btn-primary" style="margin-top:1.5rem;width:100%;padding:1rem;font-size:22px">繼續玩落去（第 6–10 題）</button>'
+    + '<button type="button" id="quiz-check-settle" class="btn btn-ghost" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:18px">就咁結算</button>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("quiz-check-continue").addEventListener("click", function(){
+    SoundFX.click(); quizShowCheckpoint = false; quiz.checkpointDone = true; quizNextQuestion();
+  });
+  el("quiz-check-settle").addEventListener("click", function(){
+    SoundFX.click(); quizShowCheckpoint = false; quiz.settled = true;
+    persist({ score: quiz.score, bestStreak: quiz.bestStreak, finishedGame: true });
+    renderQuizResults();
+  });
 }
 function renderQuizResults(){
   clearTimers();
@@ -1800,7 +1835,7 @@ function renderQuizResults(){
   var isNewRecord = g.score > g.prevBest && g.score > 0;
   var cat = catFor(g.tier, g.level);
   var bestScore = Math.max(progress.bestScore, g.score);
-  var stats = [ ["今次戰鬥力", g.score.toLocaleString()], ["最高戰鬥力", bestScore.toLocaleString()], ["去到邊度", g.completed ? "十題一輪，全部完成！" : "打到第 "+g.level+" 題"], ["答啱率", accuracy + "%（" + g.correctCount + "/" + g.answeredCount + "）"], ["最長連勝", g.bestStreak + " 連勝"] ];
+  var stats = [ ["今次戰鬥力", g.score.toLocaleString()], ["最高戰鬥力", bestScore.toLocaleString()], ["去到邊度", g.completed ? "十題一輪，全部完成！" : g.settled ? "玩咗 5 題，提早結算" : "打到第 "+g.level+" 題"], ["答啱率", accuracy + "%（" + g.correctCount + "/" + g.answeredCount + "）"], ["最長連勝", g.bestStreak + " 連勝"] ];
   var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem;text-align:center">'
     + '<div class="cat-laugh" style="margin:0 auto;aspect-ratio:220/185;width:11rem">' + catFaceSVG(cat, "gameover") + '</div>'
     + '<p style="margin:.25rem 0 0;font-size:14px;font-weight:700;color:var(--dim)">'+esc(cat.name)+'：「'+esc(g.line)+'」</p>'
@@ -1914,10 +1949,10 @@ var FAN_CAT_SAY = {
   correct:["計得咁準，你係咪偷偷哋補咗習？","啱晒！番數王非你莫屬…住。","吓，咁快計到？讓我三分啦。"],
   wrong:["哈哈，計錯番啦！睇清楚明細啦。","差少少咋，下次計慢啲。","番數唔係靠估㗎，睇下點計啦。"]
 };
-var fanRun = null, fanConfirmQuit = false, fanShowResults = false, fanLine = "", fanFinished = false;
+var fanRun = null, fanConfirmQuit = false, fanShowResults = false, fanShowCheckpoint = false, fanLine = "", fanFinished = false;
 function startFanQuiz(){
-  clearTimers(); fanConfirmQuit = false; fanShowResults = false; fanFinished = false;
-  fanRun = { q:1, hearts:3, score:0, streak:0, bestStreak:0, correctCount:0, question: buildFanQuestion(1), pickedTotal:null, pickedLines:[], phase:"answering", lastCorrect:null, completed:false };
+  clearTimers(); fanConfirmQuit = false; fanShowResults = false; fanShowCheckpoint = false; fanFinished = false;
+  fanRun = { q:1, hearts:3, score:0, streak:0, bestStreak:0, correctCount:0, answeredCount:0, question: buildFanQuestion(1), pickedTotal:null, pickedLines:[], phase:"answering", lastCorrect:null, completed:false, checkpointDone:false, settled:false };
   fanLine = fanPick(FAN_CAT_SAY.start);
   renderFanQuiz();
   SoundFX.deal();
@@ -1930,6 +1965,7 @@ function renderFanQuiz(){
   clearTimers();
   var r = fanRun;
   if (fanShowResults){ renderFanResults(); return; }
+  if (fanShowCheckpoint){ renderFanCheckpoint(); return; }
   var cat = CATS[(r.q - 1) % 3];
   var mood = r.phase === "feedback" ? (r.lastCorrect ? "correct" : "wrong") : "idle";
   var scenario = r.question.scenario, type = r.question.type;
@@ -1937,7 +1973,7 @@ function renderFanQuiz(){
   var feedback = r.phase === "feedback";
   var canSubmit = type === "total" ? r.pickedTotal !== null : r.pickedLines.length > 0;
   var hearts = "";
-  for (var i = 0; i < 5; i++) hearts += '<span style="color:'+(i < r.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
+  for (var i = 0; i < 3; i++) hearts += '<span style="color:'+(i < r.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
   var html = '<div class="screen"><div class="wrap pt-safe" style="display:flex;flex:1;flex-direction:column;padding-left:.75rem;padding-right:.75rem"><div style="padding-bottom:0.75rem">'
     + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding-top:.6rem">'
     + '<span class="hud-chip"><span class="font-display" style="font-size:13px;color:var(--gold)">計番訓練</span>·第'+r.q+'/10題</span>'
@@ -1995,7 +2031,6 @@ function renderFanQuiz(){
         + fan.lines.map(function(l){ return '<li style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem"><span>'+esc(l.name)+'</span><span style="font-weight:900;color:var(--gold)">'+l.fan+' 番</span></li>'; }).join("")
         + '<li style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;border-top:1px solid rgb(255 255 255 / .25);padding-top:.25rem"><span>合計'+(fan.fan >= 13 ? "（封頂 13 番）" : "")+'</span><span style="font-weight:900;color:var(--gold)">'+fan.fan+' 番</span></li></ul>'
         + (!r.lastCorrect ? '<p style="margin:.4rem 0 0">'+(r.hearts <= 0 ? "心心用晒喇…睇埋明細，去結算啦。" : "扣 1♥ 同 "+WRONG_PENALTY+" 戰鬥力。記住呢個計法，下一題再嚟！")+'</p>' : '')
-        + (r.lastCorrect && (r.q === 3 || r.q === 8) ? '<p style="margin:.4rem 0 0">過關獎勵：+1♥ 心心！</p>' : '')
         + '</div><button type="button" id="fan-advance" class="btn btn-primary" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:20px">'+((r.hearts <= 0 || r.completed) ? "睇結算" : "下一題")+'</button></div>'
       : '<button type="button" id="fan-submit" class="btn btn-primary" style="width:100%;padding:.9rem;font-size:20px" '+(canSubmit ? "" : "disabled")+'>'+(canSubmit ? "OK，就係咁計！" : "揀好答案先撳 OK")+'</button>')
     + '</div>'
@@ -2033,19 +2068,17 @@ function fanSubmit(){
     var want = q.scenario.fan.lines.map(function(l){ return l.name; });
     correct = want.length === r.pickedLines.length && want.every(function(n){ return r.pickedLines.indexOf(n) >= 0; });
   }
-  var heartLevel = r.q === 3 || r.q === 8;
   if (correct){
     var gained = (q.type === "total" ? 150 : 200) + Math.min(r.streak, 10) * 20;
     var streak = r.streak + 1;
     r.score += gained; r.streak = streak; r.bestStreak = Math.max(r.bestStreak, streak);
-    r.hearts = Math.min(5, r.hearts + (heartLevel ? 1 : 0));
     addPoints(20);
-    r.correctCount += 1; r.phase = "feedback"; r.lastCorrect = true; r.completed = r.q === 10;
+    r.correctCount += 1; r.answeredCount += 1; r.phase = "feedback"; r.lastCorrect = true; r.completed = r.q === 10;
     fanLine = fanPick(FAN_CAT_SAY.correct);
-    if (heartLevel) SoundFX.heart(); else SoundFX.correct();
+    SoundFX.correct();
     if (r.completed){ fanFinish(); later(function(){ SoundFX.win(); }, 250); }
   } else {
-    r.hearts -= 1; r.score = Math.max(0, r.score - WRONG_PENALTY); r.streak = 0;
+    r.hearts -= 1; r.score = Math.max(0, r.score - WRONG_PENALTY); r.streak = 0; r.answeredCount += 1;
     r.phase = "feedback"; r.lastCorrect = false; r.completed = r.q === 10;
     fanLine = fanPick(FAN_CAT_SAY.wrong);
     if (r.hearts <= 0 || r.completed) fanFinish();
@@ -2058,20 +2091,49 @@ function fanAdvance(){
   if (!r || r.phase !== "feedback") return;
   fanConfirmQuit = false;
   if (r.hearts <= 0 || r.completed){ fanShowResults = true; renderFanQuiz(); return; }
+  if (r.q === 5 && !r.checkpointDone){ fanShowCheckpoint = true; renderFanQuiz(); return; }
+  fanNextQuestion();
+}
+function fanNextQuestion(){
+  var r = fanRun;
   var q = r.q + 1;
   r.q = q; r.question = buildFanQuestion(q); r.pickedTotal = null; r.pickedLines = [];
   r.phase = "answering"; r.lastCorrect = null;
   fanLine = fanPick(FAN_CAT_SAY.start);
   renderFanQuiz(); SoundFX.deal();
 }
+function renderFanCheckpoint(){
+  clearTimers();
+  var r = fanRun;
+  var cat = CATS[(r.q - 1) % 3];
+  var hearts = "";
+  for (var i = 0; i < 3; i++) hearts += '<span style="color:'+(i < r.hearts ? "#f87171" : "rgb(255 255 255 / .25)")+'">♥</span>';
+  var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem;text-align:center">'
+    + '<div class="cat-bob" style="margin:0 auto;aspect-ratio:220/185;width:10rem">' + catFaceSVG(cat, "idle") + '</div>'
+    + '<h1 class="font-display" style="margin:1rem 0 0;font-size:28px;font-weight:900;line-height:1.35">玩咗 5 題喇！<span style="display:block;margin-top:.25rem;font-size:20px;color:var(--gold)">仲有 5 題，繼續玩落去？</span></h1>'
+    + '<div style="margin-top:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left">'
+    + '<div class="panel" style="padding:.9rem"><p style="margin:0;font-size:12px;font-weight:700;color:var(--dim)">目前戰鬥力</p><p style="margin:.15rem 0 0;font-size:22px;font-weight:900;color:var(--gold)">'+r.score.toLocaleString()+'</p></div>'
+    + '<div class="panel" style="padding:.9rem"><p style="margin:0;font-size:12px;font-weight:700;color:var(--dim)">剩餘心心</p><p style="margin:.15rem 0 0;font-size:22px;letter-spacing:.08em" aria-label="仲有 '+r.hearts+' 個心">'+hearts+'</p></div>'
+    + '</div>'
+    + '<button type="button" id="fan-check-continue" class="btn btn-primary" style="margin-top:1.5rem;width:100%;padding:1rem;font-size:22px">繼續玩落去（第 6–10 題）</button>'
+    + '<button type="button" id="fan-check-settle" class="btn btn-ghost" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:18px">就咁結算</button>'
+    + '</div></div><div class="pb-safe"></div></div>';
+  app.innerHTML = html;
+  el("fan-check-continue").addEventListener("click", function(){
+    SoundFX.click(); fanShowCheckpoint = false; fanRun.checkpointDone = true; fanNextQuestion();
+  });
+  el("fan-check-settle").addEventListener("click", function(){
+    SoundFX.click(); fanShowCheckpoint = false; fanRun.settled = true; fanFinish(); fanShowResults = true; renderFanQuiz();
+  });
+}
 function renderFanResults(){
   var r = fanRun;
   var cat = CATS[(r.q - 1) % 3];
   var done = r.completed;
   var html = '<div class="screen"><div class="wrap pt-safe"><div style="padding:1.5rem 0 2rem;text-align:center">'
-    + '<div class="cat-laugh" style="margin:0 auto;aspect-ratio:220/185;width:11rem">' + catFaceSVG(cat, done ? "levelup" : "gameover") + '</div>'
-    + '<h1 class="font-display" style="margin:1rem 0 0;font-size:30px;font-weight:900;line-height:1.3">'+(done ? "一輪完成！" : "心心用晒喇")+'<span style="display:block;margin-top:.25rem;font-size:36px;letter-spacing:.05em;color:var(--gold)">計番戰鬥力 '+r.score.toLocaleString()+'</span></h1>'
-    + '<p style="margin:.5rem auto 0;max-width:24rem;font-size:16px;font-weight:600;color:var(--dim)">答啱 '+r.correctCount+' / 10 題 · 最長連勝 '+r.bestStreak+(done ? "。番數越計越順，返到枱面唔怕俾貓搵笨！" : "。睇多啲番數明細，下次計過！")+'</p>'
+    + '<div class="cat-laugh" style="margin:0 auto;aspect-ratio:220/185;width:11rem">' + catFaceSVG(cat, (done || r.settled) ? "levelup" : "gameover") + '</div>'
+    + '<h1 class="font-display" style="margin:1rem 0 0;font-size:30px;font-weight:900;line-height:1.3">'+(done ? "一輪完成！" : r.settled ? "提早結算" : "心心用晒喇")+'<span style="display:block;margin-top:.25rem;font-size:36px;letter-spacing:.05em;color:var(--gold)">計番戰鬥力 '+r.score.toLocaleString()+'</span></h1>'
+    + '<p style="margin:.5rem auto 0;max-width:24rem;font-size:16px;font-weight:600;color:var(--dim)">答啱 '+r.correctCount+' / '+r.answeredCount+' 題 · 最長連勝 '+r.bestStreak+(done ? "。番數越計越順，返到枱面唔怕俾貓搵笨！" : r.settled ? "。玩咗 5 題先結算，幾時想練埋餘下 5 題隨時返嚟！" : "。睇多啲番數明細，下次計過！")+'</p>'
     + '<button type="button" id="fan-res-restart" class="btn btn-primary" style="margin-top:1.5rem;width:100%;padding:1rem;font-size:24px">再練一輪</button>'
     + '<button type="button" id="fan-res-menu" class="btn btn-ghost" style="margin-top:.6rem;width:100%;padding:.9rem;font-size:18px">返去主選單</button>'
     + '</div></div><div class="pb-safe"></div></div>';
