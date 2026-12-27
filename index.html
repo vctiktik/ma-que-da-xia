@@ -662,13 +662,25 @@ var BAMBOO_LAYOUTS = {
   8:[14,32,50,68].reduce(function(a,y){ return a.concat([[20,y,GREEN_C,15.5,8.5],[40,y,GREEN_C,15.5,8.5]]); }, []),
   9:[17,40,63].reduce(function(a,y){ return a.concat([[16,y,GREEN_C,18,7.5],[30,y,RED_C,18,7.5],[44,y,GREEN_C,18,7.5]]); }, [])
 };
-function bamboo(x, y, c, h, w){
+function bamboo(x, y, c, h, w, rot, sw){
   var top = y - h / 2;
   var pale = c === RED_C ? "#fbeeee" : c === NAVY ? "#e9eff6" : "#ecf5ec";
-  return '<g><rect x="'+(x - w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+pale+'" stroke="'+c+'" stroke-width="1.9"/>'
-    + '<path d="M'+(x - w/2 + 0.8)+' '+(y - h/6)+' Q'+x+' '+(y - h/6 + 2.2)+' '+(x + w/2 - 0.8)+' '+(y - h/6)+'" fill="none" stroke="'+c+'" stroke-width="1.5"/>'
-    + '<path d="M'+(x - w/2 + 0.8)+' '+(y + h/6)+' Q'+x+' '+(y + h/6 + 2.2)+' '+(x + w/2 - 0.8)+' '+(y + h/6)+'" fill="none" stroke="'+c+'" stroke-width="1.5"/>'
-    + '<line x1="'+x+'" y1="'+(top + 2.5)+'" x2="'+x+'" y2="'+(top + h - 2.5)+'" stroke="'+c+'" stroke-width="1" opacity="0.55"/></g>';
+  var g = '<g><rect x="'+(x - w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+pale+'" stroke="'+c+'" stroke-width="'+(sw || 1.9)+'"/>'
+    + '<path d="M'+(x - w/2 + 0.8)+' '+(y - h/6)+' Q'+x+' '+(y - h/6 + 2.2)+' '+(x + w/2 - 0.8)+' '+(y - h/6)+'" fill="none" stroke="'+c+'" stroke-width="'+(sw ? sw * 0.75 : 1.5)+'"/>'
+    + '<path d="M'+(x - w/2 + 0.8)+' '+(y + h/6)+' Q'+x+' '+(y + h/6 + 2.2)+' '+(x + w/2 - 0.8)+' '+(y + h/6)+'" fill="none" stroke="'+c+'" stroke-width="'+(sw ? sw * 0.75 : 1.5)+'"/>'
+    + '<line x1="'+x+'" y1="'+(top + 2.5)+'" x2="'+x+'" y2="'+(top + h - 2.5)+'" stroke="'+c+'" stroke-width="'+(sw ? 1.4 : 1)+'" opacity="0.55"/></g>';
+  return rot ? '<g transform="rotate('+rot+' '+x+' '+y+')">' + g + '</g>' : g;
+}
+/* 八索：傳統三層畫法 — 上三枝、中間一對斜斜交叉成 X、下三枝；
+   竹枝加粗、用深綠拉高對比，細到牌河尺寸都一眼認得出係八索 */
+function bamboo8(){
+  var G8 = "#14702f";
+  var s = "<g>";
+  [15, 30, 45].forEach(function(x){ s += bamboo(x, 14, G8, 20, 10, 0, 2.5); });
+  s += bamboo(22.5, 41, G8, 29, 10, 34, 2.5);
+  s += bamboo(37.5, 41, G8, 29, 10, -34, 2.5);
+  [15, 30, 45].forEach(function(x){ s += bamboo(x, 66, G8, 20, 10, 0, 2.5); });
+  return s + "</g>";
 }
 function birdOne(){
   return '<g>'
@@ -708,6 +720,7 @@ function tileFaceSVG(tile, dimmed){
       else { var lay = PIN_LAYOUTS[rank]; inner = "<g>" + lay.dots.map(function(d){ return pinDot(d[0], d[1], lay.r, d[2]); }).join("") + "</g>"; }
     } else {
       if (rank === 1) inner = birdOne();
+      else if (rank === 8) inner = bamboo8();
       else inner = "<g>" + (BAMBOO_LAYOUTS[rank] || []).map(function(s){ return bamboo(s[0], s[1], s[2], s[3], s[4]); }).join("") + "</g>";
     }
   }
@@ -799,11 +812,18 @@ function catDiv(cat, mood, style){
 /* ---------------- progress: local dual-write + optional cloud account ---------------- */
 var PROGRESS_KEY = "ma-que-da-xia-2-progress-v1";
 var PROGRESS_BACKUP_KEY = "ma-que-da-xia-2-progress-v1-backup";
-var EMPTY_PROGRESS = { bestScore:0, bestStreak:0, gamesPlayed:0, freeBest:0, fanBest:0, stackBest:0, stackWins:0 };
+var EMPTY_PROGRESS = { bestScore:0, bestStreak:0, gamesPlayed:0, freeBest:0, fanBest:0, stackBest:0, stackWins:0, points:0, xp:0, lastDailyBonus:"" };
 var storageFailed = false;
 function sanitizeProgress(p){
   var out = {};
-  Object.keys(EMPTY_PROGRESS).forEach(function(k){ out[k] = Math.max(0, Math.floor(Number(p && p[k]) || 0)); });
+  Object.keys(EMPTY_PROGRESS).forEach(function(k){
+    if (k === "points" || k === "xp" || k === "lastDailyBonus") return;
+    out[k] = Math.max(0, Math.floor(Number(p && p[k]) || 0));
+  });
+  /* points 可以係負數，唔夾零下限；xp 只加唔減；lastDailyBonus 係 YYYY-MM-DD 字串 */
+  out.points = Math.floor(Number(p && p.points) || 0);
+  out.xp = Math.max(0, Math.floor(Number(p && p.xp) || 0));
+  out.lastDailyBonus = (p && typeof p.lastDailyBonus === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.lastDailyBonus)) ? p.lastDailyBonus : "";
   return out;
 }
 function parseProgress(raw){
@@ -837,10 +857,17 @@ function saveProgress(){
   return !storageFailed;
 }
 function mergeProgress(a, b){
+  var sa = sanitizeProgress(a), sb = sanitizeProgress(b);
   var out = {};
   Object.keys(EMPTY_PROGRESS).forEach(function(k){
-    out[k] = Math.max(Number(a && a[k]) || 0, Number(b && b[k]) || 0);
+    if (k === "points" || k === "xp" || k === "lastDailyBonus") return;
+    out[k] = Math.max(sa[k], sb[k]);
   });
+  /* 賺分欄位合併規則：xp 攞大嗰邊；points 跟 xp 大嗰邊嗰份（玩得耐嗰邊為準，
+     xp 一樣就攞大嗰個 points）；lastDailyBonus 攞較新日期 */
+  out.xp = Math.max(sa.xp, sb.xp);
+  out.points = sb.xp > sa.xp ? sb.points : sa.xp > sb.xp ? sa.points : Math.max(sa.points, sb.points);
+  out.lastDailyBonus = sa.lastDailyBonus >= sb.lastDailyBonus ? sa.lastDailyBonus : sb.lastDailyBonus;
   return out;
 }
 function persist(extra){
@@ -854,6 +881,95 @@ function persist(extra){
   if (extra.stackWin) progress.stackWins += 1;
   saveProgress();
   syncToCloud();
+}
+/* ---------------- points, XP levels, daily bonus ----------------
+   points：目前分數，可以係負數；xp：累積經驗，只加唔減；
+   lastDailyBonus：上次拎每日獎勵嘅日期（YYYY-MM-DD）。
+   三個欄位跟紀錄一齊存（本機雙寫＋雲端同步＋匯出／匯入）。 */
+var LEVELS = [
+  { lv:1, name:"初入江湖", xp:0 },
+  { lv:2, name:"小試牛刀", xp:500 },
+  { lv:3, name:"牌壇新秀", xp:1500 },
+  { lv:4, name:"麻雀好手", xp:3500 },
+  { lv:5, name:"雀壇高手", xp:7000 },
+  { lv:6, name:"麻雀大俠", xp:12000 },
+  { lv:7, name:"一代宗師", xp:20000 },
+  { lv:8, name:"雀神", xp:35000 }
+];
+function levelFor(xp){
+  var idx = 0;
+  for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i].xp) idx = i;
+  return { lv: LEVELS[idx].lv, name: LEVELS[idx].name, cur: LEVELS[idx], next: idx + 1 < LEVELS.length ? LEVELS[idx + 1] : null };
+}
+function todayStr(){
+  var d = new Date();
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+}
+/* lightweight toast (body-level, survives screen re-renders) */
+var toastQueue = [], toastBusy = false;
+function showToast(msg){ toastQueue.push(msg); pumpToast(); }
+function pumpToast(){
+  if (toastBusy || toastQueue.length === 0) return;
+  toastBusy = true;
+  var msg = toastQueue.shift();
+  var t = document.getElementById("mq-toast");
+  if (!t){
+    t = document.createElement("div");
+    t.id = "mq-toast";
+    t.setAttribute("role", "status");
+    t.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 14px);transform:translate(-50%,-10px);z-index:999;max-width:88vw;padding:.6rem 1.1rem;border-radius:999px;background:rgb(3 22 13 / .92);border:1.5px solid var(--gold);color:var(--text);font-size:15px;font-weight:900;letter-spacing:.03em;text-align:center;box-shadow:0 10px 24px rgb(0 0 0 / .5);opacity:0;transition:opacity .3s ease, transform .3s ease;pointer-events:none";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = "1";
+  t.style.transform = "translate(-50%,0)";
+  setTimeout(function(){
+    t.style.opacity = "0";
+    t.style.transform = "translate(-50%,-10px)";
+    setTimeout(function(){ toastBusy = false; pumpToast(); }, 380);
+  }, 3000);
+}
+/* 正數入分同時計入 xp；扣分只扣 points。升呢會彈恭喜提示。 */
+function addPoints(delta){
+  if (!delta) return;
+  var beforeLv = levelFor(progress.xp).lv;
+  progress.points += delta;
+  if (delta > 0){
+    progress.xp += delta;
+    var li = levelFor(progress.xp);
+    if (li.lv > beforeLv) showToast("恭喜升級！Lv." + li.lv + " " + li.name);
+  }
+  saveProgress();
+  syncToCloud();
+}
+/* 每個曆日第一次開遊戲／入紀錄頁：自動 +500 分 */
+function claimDailyBonus(){
+  var t = todayStr();
+  if (progress.lastDailyBonus === t) return false;
+  progress.lastDailyBonus = t;
+  saveProgress();
+  addPoints(500);
+  showToast("每日登入獎勵 +500 分");
+  return true;
+}
+function levelChipHTML(){
+  var li = levelFor(progress.xp);
+  return '<span class="hud-chip hud-chip-tight">Lv.' + li.lv + ' ' + li.name + ' <span style="font-weight:900;color:' + (progress.points < 0 ? "#f87171" : "var(--gold)") + '">' + progress.points.toLocaleString() + ' 分</span></span>';
+}
+function pointsPanelHTML(){
+  var li = levelFor(progress.xp);
+  var pct = li.next ? Math.min(100, Math.round((progress.xp - li.cur.xp) / (li.next.xp - li.cur.xp) * 100)) : 100;
+  var neg = progress.points < 0;
+  return '<div class="panel" style="margin-top:1rem;padding:1rem"><h2 class="font-display" style="margin:0 0 .3rem;font-size:19px;font-weight:900;color:var(--gold)">分數與等級</h2>'
+    + '<div style="display:flex;justify-content:space-between;gap:.75rem;padding:.45rem 0;border-bottom:1px solid rgb(212 175 55 / .18)"><span style="font-weight:700">目前分數</span><span style="text-align:right;font-weight:900;color:' + (neg ? "#f87171" : "var(--gold)") + '">' + progress.points.toLocaleString() + ' 分</span></div>'
+    + '<div style="display:flex;justify-content:space-between;gap:.75rem;padding:.45rem 0;border-bottom:1px solid rgb(212 175 55 / .18)"><span style="font-weight:700">經驗等級</span><span style="text-align:right;font-weight:900;color:var(--gold)">Lv.' + li.lv + ' ' + li.name + '</span></div>'
+    + '<div style="margin-top:.6rem"><div style="height:10px;border-radius:999px;background:rgb(0 0 0 / .4);overflow:hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="距離下一級進度"><div style="height:100%;width:' + pct + '%;border-radius:999px;background:linear-gradient(90deg,#c9a227,#f0d47c)"></div></div>'
+    + '<p style="margin:.35rem 0 0;font-size:13px;color:var(--dim)">' + (li.next
+      ? '經驗 ' + progress.xp.toLocaleString() + ' XP · 距離 Lv.' + li.next.lv + ' ' + li.next.name + ' 仲差 ' + (li.next.xp - progress.xp).toLocaleString() + ' XP'
+      : '經驗 ' + progress.xp.toLocaleString() + ' XP · 已達最高等級，雀神在世！') + '</p></div>'
+    + '<div style="display:flex;justify-content:space-between;gap:.75rem;padding:.45rem 0"><span style="font-weight:700">今日登入獎勵</span><span style="text-align:right;font-weight:900;color:var(--gold)">' + (progress.lastDailyBonus === todayStr() ? "已領取 +500 分" : "未領取") + '</span></div>'
+    + '</div>';
 }
 window.addEventListener("pagehide", function(){ saveProgress(); syncToCloud(); });
 
@@ -1175,6 +1291,7 @@ function recordRowsHTML(){
 }
 function showRecords(msg){
   clearTimers();
+  claimDailyBonus();
   var acctHTML;
   if (acctName){
     var dispName = acctDisplayName();
@@ -1204,6 +1321,7 @@ function showRecords(msg){
     + acctHTML
     + '<p id="rec-msg" role="status" style="margin:.7rem 0 0;min-height:1.35em;font-size:14px;font-weight:700;line-height:1.5"></p>'
     + '</div>'
+    + pointsPanelHTML()
     + '<div class="panel" style="margin-top:1rem;padding:1rem"><h2 class="font-display" style="margin:0 0 .3rem;font-size:19px;font-weight:900;color:var(--gold)">四個模式紀錄</h2>'
     + recordRowsHTML()
     + '</div>'
@@ -1322,6 +1440,7 @@ function showMenu(){
     + '<li><b>計番訓練</b>：睇住食糊牌計番，揀番數或者揀番種；答錯出完整番數明細教你計</li>'
     + '<li><b>疊牌挑戰</b>：撳掣放牌疊塔，疊滿 18 隻為贏；放歪會越疊越斜，斜得太勁成座冧</li>'
     + '<li>四個模式嘅最佳紀錄會分開保存；撳左上角「玩家紀錄」登入帳戶，紀錄會同步去雲端，換機都攞得返</li>'
+    + '<li>每日登入 +500 分；贏牌、答啱練習、疊起牌都會賺分升等級，輸咗會扣分，分數可以跌到負數㗎</li>'
     + '<li>音效：摸牌、打牌、碰、槓、食糊都有聲，右上角可以開關</li>'
     + '</ul></div>'
     + '</div></div><div class="pb-safe"></div></div>';
@@ -1570,10 +1689,11 @@ function quizSubmit(){
     var completed = g.level === 10;
     var mood = completed ? "levelup" : heartGained ? "heart" : "correct";
     g.score += gained; g.streak = streak; g.bestStreak = Math.max(g.bestStreak, streak);
+    addPoints(10);
     g.hearts += heartGained ? 1 : 0; g.correctCount += 1; g.answeredCount += 1;
     g.phase = "feedback"; g.mood = mood; g.line = pickLine(mood); g.completed = completed;
     g.result = { correct:true, gained:gained, missed:[], extra:[], heartGained:heartGained, heartFull: heartLevel && !heartGained, gameOver:false };
-    if (completed) persist({ score: g.score, bestStreak: g.bestStreak, finishedGame: true });
+    if (completed){ addPoints(100); persist({ score: g.score, bestStreak: g.bestStreak, finishedGame: true }); }
     if (heartGained) SoundFX.heart(); else SoundFX.correct();
     if (completed) later(function(){ SoundFX.win(); }, 250);
   } else {
@@ -1851,6 +1971,7 @@ function fanSubmit(){
     var streak = r.streak + 1;
     r.score += gained; r.streak = streak; r.bestStreak = Math.max(r.bestStreak, streak);
     r.hearts = Math.min(5, r.hearts + (heartLevel ? 1 : 0));
+    addPoints(20);
     r.correctCount += 1; r.phase = "feedback"; r.lastCorrect = true; r.completed = r.q === 10;
     fanLine = fanPick(FAN_CAT_SAY.correct);
     if (heartLevel) SoundFX.heart(); else SoundFX.correct();
@@ -1981,6 +2102,7 @@ function stackDrop(){
     var gained = 50 + (perfect ? 100 + stk.combo * 20 : 0);
     var newScore = stk.score + gained + (stk.stack.length + 1 === STACK_TARGET ? 500 : 0);
     stk.stack.push({ tile: droppedTile, offset: offset });
+    addPoints(2);
     stk.score = newScore; stk.tilt = newTilt; stk.falling = null;
     if (perfect){
       stk.perfects += 1; stk.combo += 1; stk.lastPerfect = true;
@@ -1994,6 +2116,7 @@ function stackDrop(){
     if (stk.stack.length >= STACK_TARGET){
       stk.phase = "success"; stk.line = STACK_LINES.success;
       SoundFX.win();
+      addPoints(150);
       stackEndRun(true);
     } else {
       stk.currentTile = rnd(34);
@@ -2126,6 +2249,7 @@ function tblDrawTile(s, seat, kongReplacement){
   return true;
 }
 function tblFinishRound(s, result){
+  result.pointsDelta = result.pointsDelta || 0;
   s.phase = "over"; s.result = result; s.sessionScore += result.scoreDelta;
   if (result.winner === 0){ s.wins += 1; s.winStreak += 1; s.catMood = "correct"; s.moodSeat = 2; }
   else if (result.winner > 0){ s.winStreak = 0; s.catMood = "gameover"; s.moodSeat = result.winner; }
@@ -2135,7 +2259,12 @@ function tblDeclareWin(s, seat, fan, selfDraw, discarder){
   if (seat === 0) delta = base + (selfDraw ? 100 : 0);
   else if (discarder === 0) delta = -base;
   else if (selfDraw) delta = -(100 + fan.fan * 50);
-  tblFinishRound(s, { winner:seat, fan:fan, selfDraw:selfDraw, discarder:discarder, scoreDelta:delta });
+  /* 賺分結算：自摸贏 +150+50×番；食糊贏 +100+50×番；放槍 −100；其他貓自摸 −50；其餘 0 */
+  var pDelta = 0;
+  if (seat === 0) pDelta = (selfDraw ? 150 : 100) + 50 * fan.fan;
+  else if (discarder === 0) pDelta = -100;
+  else if (selfDraw) pDelta = -50;
+  tblFinishRound(s, { winner:seat, fan:fan, selfDraw:selfDraw, discarder:discarder, scoreDelta:delta, pointsDelta:pDelta });
   s.message = seat === 0 ? (selfDraw ? "自摸" : "食糊") + "！" + fan.fan + " 番！" : seatName(seat) + (selfDraw ? "自摸" : "食糊") + "，" + fan.fan + " 番！";
   if (seat === 0) SoundFX.win();
   else if (discarder === 0 || selfDraw) SoundFX.lose();
@@ -2250,6 +2379,7 @@ function tblCommit(next){
   var wasOver = tbl.phase === "over";
   next.seq += 1;
   tbl = next; tblSelected = null; tblHint = null;
+  if (!wasOver && next.phase === "over" && next.result && next.result.pointsDelta) addPoints(next.result.pointsDelta);
   renderTable();
   if (!wasOver && next.phase === "over" && next.result){
     persist({ freeScore: Math.max(0, next.sessionScore), bestStreak: next.winStreak, finishedGame: true });
@@ -2288,19 +2418,17 @@ function meldRowHTML(melds, w){
     }).join("") + '</div>';
   }).join("") + '</div>';
 }
-function discardPoolHTML(tiles, cols, highlightLast, rotate){
-  var tileW = rotate === 0 ? 21 : 14;
+/* 牌河：四家棄牌一律企直、對齊排格，唔再旋轉 */
+function discardPoolHTML(tiles, cols, rows, tileW, highlightLast){
   var rowH = Math.round(tileW * 4 / 3);
   var gridW = cols * tileW + (cols - 1) * 3;
-  var gridH = 3 * rowH + 2 * 3;
+  var gridH = rows * rowH + (rows - 1) * 3;
   if (tiles.length === 0){
-    return rotate === 0 ? '<div aria-hidden="true" style="height:'+rowH+'px"></div>' : '<div aria-hidden="true" style="flex-shrink:0;width:'+gridH+'px;height:'+gridW+'px"></div>';
+    return '<div aria-hidden="true" style="flex-shrink:0;width:'+gridW+'px;height:'+gridH+'px"></div>';
   }
-  var shown = tiles.slice(-18);
-  var grid = '<div style="display:grid;justify-content:center;gap:3px;grid-template-columns:repeat('+cols+','+tileW+'px);width:'+gridW+'px" aria-label="打出咗 '+tiles.map(tileName).join("、")+'">'
+  var shown = tiles.slice(-(cols * rows));
+  return '<div style="display:grid;justify-content:center;gap:3px;grid-template-columns:repeat('+cols+','+tileW+'px);width:'+gridW+'px" aria-label="打出咗 '+tiles.map(tileName).join("、")+'">'
     + shown.map(function(t, i){ return '<div class="tile '+(highlightLast && i === shown.length - 1 ? "tile-last" : "")+'" style="width:'+tileW+'px">' + tileFaceSVG(t) + '</div>'; }).join("") + '</div>';
-  if (rotate === 0) return grid;
-  return '<div style="position:relative;flex-shrink:0;width:'+gridH+'px;height:'+gridW+'px"><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate('+rotate+'deg)">' + grid + '</div></div>';
 }
 function opponentHTML(seat, horizontal){
   var s = tbl;
@@ -2312,6 +2440,18 @@ function opponentHTML(seat, horizontal){
   var label = '<span style="font-weight:900">'+esc(cat.name)+'</span><span class="font-display" style="font-weight:900;color:var(--gold)"> '+wind+'</span>' + (s.dealer === seat ? '<span style="color:var(--dim)"> 莊</span>' : '');
   var backs = "";
   for (var i = 0; i < player.hand.length; i++) backs += tileBackDiv(horizontal ? 14 : 12);
+  /* 左右兩家暗牌固定疊做兩行（13 隻＝上 7 下 6，14 隻＝7＋7，跟住牌數調整），
+     每行 flex 均分闊度，桌面同手機都保持兩行唔走位 */
+  var sideBacks = "";
+  if (!horizontal && player.hand.length > 0){
+    var row1n = Math.ceil(player.hand.length / 2);
+    var mkRow = function(n){
+      var r = '<div style="display:flex;gap:2px;width:100%">';
+      for (var j = 0; j < n; j++) r += '<div class="tile-back" style="flex:1 1 0;min-width:0"></div>';
+      return r + '</div>';
+    };
+    sideBacks = mkRow(row1n) + (player.hand.length - row1n > 0 ? mkRow(player.hand.length - row1n) : '');
+  }
   if (horizontal){
     return '<div class="panel '+(isTurn ? "turn-glow" : "")+'" style="margin-top:.4rem;display:flex;align-items:center;gap:.6rem;padding:.4rem .6rem">'
       + '<div style="aspect-ratio:220/185;width:3.5rem;flex-shrink:0">' + catFaceSVG(cat, mood) + '</div>'
@@ -2323,7 +2463,7 @@ function opponentHTML(seat, horizontal){
     + '<div style="aspect-ratio:220/185;width:100%;max-width:56px">' + catFaceSVG(cat, mood) + '</div>'
     + '<p style="margin:0;text-align:center;font-size:12px;line-height:1.3">'+label+'</p>'
     + (isTurn ? '<p style="margin:0;font-size:11px;font-weight:700;line-height:1;color:var(--gold)">諗緊…</p>' : '')
-    + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻牌">'+backs+'</div>'
+    + '<div style="display:flex;flex-direction:column;gap:2px;width:100%" aria-label="'+esc(cat.name)+'有 '+player.hand.length+' 隻牌">'+sideBacks+'</div>'
     + '<div style="margin-top:.1rem;display:flex;justify-content:center">'+meldRowHTML(player.melds, 12)+'</div>'
     + '<span aria-hidden="true" class="font-display" style="pointer-events:none;margin-top:auto;user-select:none;font-size:48px;font-weight:900;line-height:1;color:rgb(212 175 55 / .13)">'+wind+'</span>'
     + '</div>';
@@ -2349,6 +2489,7 @@ function tblResultHTML(){
   html += '<p style="margin:.25rem 0 0;text-align:center;font-size:14px;font-weight:900">'
     + (result.scoreDelta > 0 ? "戰鬥力 +" + result.scoreDelta : result.scoreDelta < 0 ? "戰鬥力 " + result.scoreDelta : "戰鬥力不變")
     + '<span style="color:#8a7a55">　·　贏咗 ' + s.wins + ' 局</span></p>'
+    + '<p style="margin:.15rem 0 0;text-align:center;font-size:14px;font-weight:900">今局分數 <span style="color:' + (result.pointsDelta > 0 ? "#1d7a3a" : result.pointsDelta < 0 ? "#c62828" : "#8a7a55") + '">' + (result.pointsDelta > 0 ? "+" + result.pointsDelta : result.pointsDelta) + '</span><span style="color:#8a7a55">　·　目前 ' + progress.points.toLocaleString() + ' 分</span></p>'
     + '<div style="margin-top:.6rem;display:flex;gap:.5rem"><button type="button" id="tbl-next" class="btn btn-primary" style="flex:1;padding:.75rem;font-size:20px">下一局</button><button type="button" id="tbl-exit2" class="btn btn-ivory" style="padding:.75rem 1.25rem;font-size:18px">離枱</button></div></div>';
   return html;
 }
@@ -2371,6 +2512,7 @@ function renderTable(){
     + '<span class="hud-chip hud-chip-tight"><span class="font-display" style="font-size:12px;color:var(--gold)">'+rule.name+'</span><span style="color:var(--dim)">'+rule.minFan+'番起糊</span></span>'
     + '<span class="hud-chip hud-chip-tight">東圈·第'+s.round+'局</span>'
     + '<span class="hud-chip hud-chip-tight">戰鬥力 <span style="font-weight:900;color:var(--gold)">'+s.sessionScore.toLocaleString()+'</span></span>'
+    + levelChipHTML()
     + '<span style="margin-left:auto">' + soundBtnHTML() + '</span>'
     + '<button type="button" id="tbl-quit" class="btn '+(tblConfirmQuit ? "btn-primary" : "btn-ghost")+'" style="flex-shrink:0;padding:.25rem .75rem;font-size:12px">'+(tblConfirmQuit ? "真係走？" : "離枱")+'</button>'
     + '</div>'
@@ -2382,18 +2524,18 @@ function renderTable(){
     + '<div aria-hidden="true" style="pointer-events:none;position:absolute;left:50%;top:50%;height:11rem;width:11rem;transform:translate(-50%,-50%);border-radius:999px;border:1px solid rgb(212 175 55 / .1)"></div>'
     + '<p role="status" style="position:relative;margin:0;text-align:center;font-size:16px;font-weight:900;line-height:1.4">'+esc(s.message)+'</p>'
     + '<div style="position:relative;display:flex;min-height:0;width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.25rem 0">'
-    + discardPoolHTML(s.players[2].discards, 6, s.lastDiscard && s.lastDiscard.seat === 2, 0)
+    + discardPoolHTML(s.players[2].discards, 6, 3, 21, s.lastDiscard && s.lastDiscard.seat === 2)
     + '<div style="display:flex;width:100%;align-items:center;justify-content:center;gap:.25rem">'
-    + discardPoolHTML(s.players[3].discards, 6, s.lastDiscard && s.lastDiscard.seat === 3, -90)
+    + discardPoolHTML(s.players[3].discards, 3, 6, 13, s.lastDiscard && s.lastDiscard.seat === 3)
     + '<div style="display:flex;flex-shrink:0;flex-direction:column;align-items:center;gap:.25rem">'
     + '<div class="compass" style="display:flex;height:3.5rem;width:3.5rem;flex-direction:column;align-items:center;justify-content:center;border-radius:999px"><span class="font-display" style="font-size:20px;font-weight:900;line-height:1;color:var(--gold)">東</span><span style="margin-top:2px;font-size:10px;font-weight:700;line-height:1;color:var(--dim)">剩 '+s.wall.length+' 隻</span></div>'
     + (s.lastDiscard && s.phase !== "over"
       ? '<div class="tile tile-last discard-pop" style="width:2.25rem">' + tileFaceSVG(s.lastDiscard.tile) + '</div>'
       : '<p style="margin:0;text-align:center;font-size:11px;font-weight:700;line-height:1.3;color:var(--dim)">'+(s.phase === "over" ? "本局結束" : "輪到" + seatName(s.turn))+'</p>')
     + '</div>'
-    + discardPoolHTML(s.players[1].discards, 6, s.lastDiscard && s.lastDiscard.seat === 1, 90)
+    + discardPoolHTML(s.players[1].discards, 3, 6, 13, s.lastDiscard && s.lastDiscard.seat === 1)
     + '</div>'
-    + discardPoolHTML(me.discards, 6, s.lastDiscard && s.lastDiscard.seat === 0, 0)
+    + discardPoolHTML(me.discards, 6, 3, 21, s.lastDiscard && s.lastDiscard.seat === 0)
     + '</div>'
     + '<p style="position:relative;margin:0;text-align:center;font-size:12px;font-weight:600;color:var(--dim)">'
     + (s.phase === "discard" && s.turn === 0 ? "撳一隻牌揀定，再撳多次打出" : s.phase === "claim" ? seatName(s.lastDiscard.seat) + "打" + tileName(s.lastDiscard.tile) + "，你要唔要？" : s.phase === "ai" ? "輪到" + seatName(s.turn) + "諗緊…" : "")
@@ -2532,6 +2674,7 @@ function tblPlayerClaim(kind, chiTiles){
 /* ---------------- boot ---------------- */
 initAuth();
 showMenu();
+claimDailyBonus();
 </script>
   </body>
 </html>
