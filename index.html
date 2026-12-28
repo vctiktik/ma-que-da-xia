@@ -4,7 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0a2e22">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="麻雀大俠">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
     <title>麻雀大俠</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
@@ -726,31 +734,29 @@ function bamboo(x, y, c, h, w, rot, sw){
     + '<line x1="'+x+'" y1="'+(top + 2.5)+'" x2="'+x+'" y2="'+(top + h - 2.5)+'" stroke="'+c+'" stroke-width="'+(sw ? 1.4 : 1)+'" opacity="0.55"/></g>';
   return rot ? '<g transform="rotate('+rot+' '+x+' '+y+')">' + g + '</g>' : g;
 }
-/* 八索中間斜竹專用：素面竹枝 — 淨係淺底＋深綠邊，冇竹節弧線、冇中線，
-   斜放都唔會睇到變繩結／鏈環，係成隻八索最乾淨嘅畫法 */
-function bambooPlain(x, y, c, h, w, rot, sw){
-  var g = '<rect x="'+(x - w/2)+'" y="'+(y - h/2)+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="#ecf5ec" stroke="'+c+'" stroke-width="'+sw+'"/>';
-  return rot ? '<g transform="rotate('+rot+' '+x+' '+y+')">' + g + '</g>' : g;
-}
-/* 八索：乾淨通透款 — 成隻牌只有 8 枝竹，竹枝收幼（線寬 2.0）：
-   四角各一枝直竹（連竹節），同中間斜竹之間留清楚間距；
-   中間 4 枝素面斜竹組成簡潔沙漏：上兩枝只喺頂點 (30,30) 相遇成 ∧，
-   下兩枝只喺低點 (30,60) 相遇成 V，∧ 同 V 之間留橫向空隙，
-   冇交叉、冇編織、冇繩結，大牌細牌都一眼認得出 */
+/* 八索：經典正牌款（scrapbox／PIXTA／Adobe Stock 嗰種）— 上 W、下 M：
+   成隻牌分上、下兩組，兩組之間留一條清晰橫空隙（y 36–44）。
+   每組：左、右各一枝高身粗直竹（高 28、闊 10.5、線寬 2.8、深綠 #14532d），
+   中間兩枝粗斜竹（長 23.2、闊 9.5）— 上組向中間斜上，喺頂點 (30,11) 相遇成尖峰，
+   成組上望似 W；下組向中間斜落，喺低點 (30,69) 相遇成 V，下望似 M。
+   斜竹以 47° 斜放，長 23.2 啱啱由頂／低點去到直竹節位（外端約 (13,27)／(13,53)），
+   四枝唔交叉唔黐結；每枝都用 bamboo() 畫，保留圓頭兩端＋節位弧線嘅竹筒感。
+   圖案闊 5.75–54.25（約八成牌闊）、高 8–72（約八成牌高），粗壯密實。 */
 function bamboo8(){
   var G8 = "#14532d";
   var s = "<g>";
-  /* 四角直竹 ×4 */
-  s += bamboo(15, 17, G8, 19, 9, 0, 2.0);
-  s += bamboo(45, 17, G8, 19, 9, 0, 2.0);
-  s += bamboo(15, 63, G8, 19, 9, 0, 2.0);
-  s += bamboo(45, 63, G8, 19, 9, 0, 2.0);
-  /* 中間沙漏：上 ∧（兩枝素面斜竹只喺頂點 (30,30) 相遇） */
-  s += bambooPlain(25.25, 35.5, G8, 15, 7.5, 41, 2.0);
-  s += bambooPlain(34.75, 35.5, G8, 15, 7.5, -41, 2.0);
-  /* 中間沙漏：下 V（兩枝只喺低點 (30,60) 相遇），同 ∧ 之間留橫向空隙 */
-  s += bambooPlain(25.25, 54.5, G8, 15, 7.5, -41, 2.0);
-  s += bambooPlain(34.75, 54.5, G8, 15, 7.5, 41, 2.0);
+  /* 上組：左、右粗直竹（中心 y=22，高 28 → y 8–36） */
+  s += bamboo(11, 22, G8, 28, 10.5, 0, 2.8);
+  s += bamboo(49, 22, G8, 28, 10.5, 0, 2.8);
+  /* 上組：兩枝粗斜竹喺頂點 (30,11) 相遇成尖峰（上望 W） */
+  s += bamboo(21.5, 18.9, G8, 23.2, 9.5, 47, 2.8);
+  s += bamboo(38.5, 18.9, G8, 23.2, 9.5, -47, 2.8);
+  /* 下組：左、右粗直竹（中心 y=58，高 28 → y 44–72），同上組之間留橫空隙 */
+  s += bamboo(11, 58, G8, 28, 10.5, 0, 2.8);
+  s += bamboo(49, 58, G8, 28, 10.5, 0, 2.8);
+  /* 下組：兩枝粗斜竹喺低點 (30,69) 相遇成 V（下望 M） */
+  s += bamboo(21.5, 61.1, G8, 23.2, 9.5, -47, 2.8);
+  s += bamboo(38.5, 61.1, G8, 23.2, 9.5, 47, 2.8);
   return s + "</g>";
 }
 function birdOne(){
@@ -1065,7 +1071,11 @@ var acctName = null;   /* players-table key: the signed-in user's id (UUID) */
 var syncState = "idle"; /* idle | ok | fail */
 var syncInFlight = false, syncDirty = false;
 function sbHeaders(extra){
-  var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
+  /* 紀錄讀寫要用登入用戶自己嘅 access_token 做 Authorization（apikey 照舊係
+     publishable key），Supabase 先至可以按 auth.uid() 驗證係邊個帳戶，
+     唔再齋靠 publishable key 任何人都改到任何人嘅紀錄 */
+  var userToken = (typeof authSession !== "undefined" && authSession && authSession.access_token) ? authSession.access_token : null;
+  var h = { "apikey": SB_KEY, "Authorization": "Bearer " + (userToken || SB_KEY), "Content-Type": "application/json" };
   if (extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
   return h;
 }
@@ -2869,5 +2879,8 @@ initAuth();
 showMenu();
 claimDailyBonus();
 </script>
+    <script>
+      if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+    </script>
   </body>
 </html>
