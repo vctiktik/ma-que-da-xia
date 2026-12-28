@@ -154,10 +154,9 @@
       @keyframes medal-pulse{ 0%,100%{ box-shadow: 0 0 0 2px #ffe98a, 0 0 13px 3px rgb(240 212 124 / .55), inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); } 50%{ box-shadow: 0 0 0 2px #ffe98a, 0 0 22px 7px rgb(240 212 124 / .85), inset 0 0 5px rgb(0 0 0 / .4), 0 4px 10px rgb(0 0 0 / .45); } }
       .seat-name{ margin:0; font-size:12.5px; font-weight:900; line-height:1.25; }
       .seat-wind{ color:var(--gold); font-weight:900; }
-      .backs-col{ display:flex; flex:none; flex-direction:column; gap:2px; width:82%; }
-      .tile-back-v{ flex:none; height:14px; width:100%; border:1px solid #c9bb92; border-radius:3px; background-color:#175c46; background-image:linear-gradient(90deg, #f7f1de 0%, #efe5c6 30%, #d9cba6 36%, #22755a 42%, #175c46 78%, #0f4633 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 2px rgb(0 0 0 / .28), 0 1px 2px rgb(0 0 0 / .45); }
-      .tile-back-v.flip{ background-image:linear-gradient(270deg, #f7f1de 0%, #efe5c6 30%, #d9cba6 36%, #22755a 42%, #175c46 78%, #0f4633 100%); }
-      @media (min-width:768px){ .tile-back-v{ height:18px; } }
+      .backs-col{ display:flex; flex:none; flex-direction:column; gap:2px; align-items:center; width:auto; }
+      .tile-back-side{ flex:none; width:17px; aspect-ratio:4/3; border:1px solid #c9bb92; border-radius:3px; background-color:#175c46; background-image:linear-gradient(90deg, #f7f1de 0%, #efe5c6 30%, #d9cba6 36%, #22755a 42%, #175c46 78%, #0f4633 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 2px rgb(0 0 0 / .28), 0 1px 2px rgb(0 0 0 / .45); }
+      .tile-back-side.flip{ background-image:linear-gradient(270deg, #f7f1de 0%, #efe5c6 30%, #d9cba6 36%, #22755a 42%, #175c46 78%, #0f4633 100%); }
       .compass-wrap{ position:relative; flex-shrink:0; width:min(142px,37vw); height:min(142px,37vw); }
       @media (min-width:768px){ .compass-wrap{ width:188px; height:188px; } }
       .compass-halo{ position:absolute; inset:0; border-radius:50%; border:1px solid rgb(212 175 55 / .16); }
@@ -2631,10 +2630,10 @@ function compassHTML(s){
   else { turnTxt = "輪到" + (SEAT_CATS[s.turn] ? SEAT_CATS[s.turn].name.split(" ")[0] : ""); off = true; }
   return '<div class="compass-wrap">'
     + '<div class="compass-halo" aria-hidden="true"></div>'
-    + '<span class="compass-dir font-display" style="left:50%;top:4%" aria-hidden="true">東</span>'
-    + '<span class="compass-dir font-display" style="left:96%;top:50%" aria-hidden="true">南</span>'
-    + '<span class="compass-dir font-display" style="left:50%;top:96%" aria-hidden="true">西</span>'
-    + '<span class="compass-dir font-display" style="left:4%;top:50%" aria-hidden="true">北</span>'
+    + '<span class="compass-dir font-display" style="left:50%;top:4%" aria-hidden="true">'+WIND_NAMES[tblSeatWind(s, 2)]+'</span>'
+    + '<span class="compass-dir font-display" style="left:96%;top:50%" aria-hidden="true">'+WIND_NAMES[tblSeatWind(s, 1)]+'</span>'
+    + '<span class="compass-dir font-display" style="left:50%;top:96%" aria-hidden="true">'+WIND_NAMES[tblSeatWind(s, 0)]+'</span>'
+    + '<span class="compass-dir font-display" style="left:4%;top:50%" aria-hidden="true">'+WIND_NAMES[tblSeatWind(s, 3)]+'</span>'
     + '<div class="compass-ring">' + compassSVG()
     + '<div class="compass-core"><span class="compass-wind font-display">東</span>'
     + '<span class="compass-left">剩 '+s.wall.length+' 隻</span>'
@@ -2663,7 +2662,7 @@ function opponentHTML(seat, pos){
       + (player.melds.length ? '<div style="margin-top:.3rem;display:flex;justify-content:center" aria-label="'+esc(cat.name)+'嘅明牌">' + meldRowHTML(player.melds, 16) + '</div>' : '')
       + '</div>';
   }
-  for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back-v'+(pos === "right" ? " flip" : "")+'"></div>';
+  for (i = 0; i < player.hand.length; i++) backs += '<div class="tile-back-side'+(pos === "right" ? " flip" : "")+'"></div>';
   return '<div style="position:relative;z-index:1;display:flex;width:15%;max-width:4.2rem;flex-shrink:0;flex-direction:column;align-items:center;gap:.3rem">'
     + catMedalHTML(cat, mood, 46, isTurn)
     + '<p class="seat-name" style="text-align:center;font-size:10.5px;letter-spacing:0;white-space:nowrap">'+esc(cat.name)+'<br><span class="seat-wind font-display" style="font-size:13px">'+wind+'</span>'+dealerTag+'</p>'
